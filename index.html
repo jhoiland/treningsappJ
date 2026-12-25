@@ -10,11 +10,11 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:170px}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(170px + var(--bar,0px))}
 h1,h2,h3{line-height:1.1;margin:0;font-weight:800;letter-spacing:-.02em}p{margin:0}
 h1{font-size:34px}h2{font-size:22px}h3{font-size:19px}
 .num{font-variant-numeric:tabular-nums}
-header{background:var(--pri);color:#fff;border-radius:0 0 30px 30px}
+header{background:linear-gradient(135deg,#171f73,var(--pri) 55%,#7a2cf0);color:#fff;border-radius:0 0 30px 30px}
 header.ses{position:sticky;top:0;z-index:4;border-radius:0 0 22px 22px}
 .in{max-width:720px;margin:auto;padding:22px 16px}
 .ses .in{padding:10px 16px 14px}
@@ -50,8 +50,15 @@ summary::after{content:"";width:8px;height:8px;border:solid;border-width:0 2.5px
 ol{margin:0;padding-left:22px}li{margin:4px 0}.tip{margin-top:8px;font-weight:700}.note{white-space:pre-line}
 nav{position:fixed;inset:auto 0 0;background:var(--bg);display:flex;justify-content:center;gap:6px;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));z-index:5;box-shadow:0 -1px 0 var(--line)}
 nav button{flex:1;max-width:180px;background:none;color:var(--soft);padding:5px;font-size:14px;display:grid;place-items:center;gap:1px}nav [aria-current=page]{background:var(--box);color:var(--link)}
-#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom,0px));width:min(94vw,480px);background:var(--ink);color:var(--bg);border-radius:20px;padding:7px 7px 7px 20px;display:flex;justify-content:space-between;align-items:center;z-index:6;min-height:60px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + var(--bar,0px) + env(safe-area-inset-bottom,0px));width:min(94vw,480px);background:var(--ink);color:var(--bg);border-radius:20px;padding:7px 7px 7px 20px;display:flex;justify-content:space-between;align-items:center;z-index:6;min-height:60px}
 #toast button{background:none;text-decoration:underline}
+#bar{position:fixed;left:50%;transform:translateX(-50%);width:100%;max-width:560px;z-index:5;background:#12142b;color:#fff;border-radius:24px 24px 0 0;padding:10px 16px 12px;box-shadow:0 -1px 0 var(--line)}
+#bar .row{gap:12px}#bar .row+.row{margin-top:8px}
+#bar .rest b{font-size:24px;font-weight:800;margin-left:6px}
+#bar .rest button{background:none;color:#fff;text-decoration:underline;padding-inline:4px}
+#bar .prog{line-height:1.3}#bar .prog b{display:block;font-size:17px;font-weight:800}#bar .prog span{font-size:14px;color:#c7cbe6}
+#bar .inv{min-height:52px;padding-inline:30px;font-size:17px;font-weight:800}
+.last{display:inline-block;margin-top:8px;padding:3px 10px;border-radius:10px;background:var(--in);color:var(--link);font-size:14px;font-weight:700}
 dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(100vw,560px);max-width:none;max-height:88dvh;margin:auto auto 0;border-radius:28px 28px 0 0;overflow:hidden}
 dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#080a1c99}
 .dh{padding:18px 16px 10px}.db{overflow-y:auto;padding:4px 16px 24px}.db .wo{margin-top:8px;padding:8px 14px 8px 8px}.db .wo svg{width:56px;height:52px}
@@ -67,6 +74,7 @@ label{font-weight:700;display:block}label+input,label+textarea{margin-top:6px}
 <header id="top"><div class="in" id="head"></div></header>
 <main class="in" id="view"></main>
 <div id="toast" role="status" hidden></div>
+<section id="bar" aria-label="Økta" hidden></section>
 <dialog id="dlg"></dialog>
 <nav aria-label="Hovedmeny"><button data-tab="styrke"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6v12M17 6v12M3.5 9v6M20.5 9v6M7 12h10"/></svg>Styrke</button><button data-tab="jogg"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="15" cy="4.5" r="1.8"/><path d="M8 9.5l4-2 3 2.5-3 4 3 2.500-1 4.500M15 10l1.500 2H19M11 15l-2 2.500H5"/></svg>Jogging</button><button data-tab="logg"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8.500 3v4M15.500 3v4"/></svg>Historikk</button></nav>
 <script>
@@ -128,6 +136,15 @@ const dn=["Mandag","Tirsdag","Onsdag","Torsdag","Fredag","Lørdag","Søndag"];
 function week(){const n=new Date(),k=(n.getDay()+6)%7;return[..."MTOTFLS"].map((l,i)=>{const d=new Date(n.getFullYear(),n.getMonth(),n.getDate()-k+i).getTime(),x=S.log.filter(o=>day(o.t)===d);return{l,x,now:i===k}})}
 const strip=()=>`<div class="week">${week().map((d,i)=>`<div><i class="${d.x.length?"on":""} ${d.now?"now":""}" role="img" aria-label="${dn[i]}: ${d.x.length?"trent":"ikke trent"}">${d.x.length?"✓":""}</i>${d.l}</div>`).join("")}</div>`;
 const count=()=>{let a=0,b=0;for(const i of S.act.x)if(ex(i)){b+=ns(i);a+=(S.act.sets[i]||[]).slice(0,ns(i)).filter(Boolean).length}return[a,b]};
+// Forrige gang øvelsen ble gjort. Eldre økter har bare lagret vekta.
+function last(id){const n=ex(id).n;for(const o of [...S.log].sort((a,b)=>b.t-a.t)){const e=o.k==="s"&&(o.x||[]).find(e=>e.id?e.id===id:e.n===n);
+ if(!e||e.s===0||!(e.s||+e.kg))continue;return[e.s?`${+e.s} × ${esc(e.u||"10")}`:"",+e.kg?kgt(+e.kg):""].filter(Boolean).join(" · ")}return""}
+// Fast linje under økta: pause, framdrift og fullfør
+function bar(){const e=$("#bar"),A=S.act,on=!!(A?.t&&S.tab==="styrke"&&!home&&!edit);e.hidden=!on;
+ if(on){const x=A.x.filter(ex),[a,b]=count(),k=x.filter(i=>[...Array(ns(i))].every((_,j)=>A.sets[i]?.[j])).length;
+  e.innerHTML=`${restEnd?`<div class="row sp rest"><p>Pause <b class="num" id="rs">${hms(restEnd-Date.now()+999)}</b></p><button data-do="skip">Hopp over</button></div>`:""}<div class="row sp"><p class="prog"><b>${k} av ${x.length} øvelser</b><span>${a} av ${b} sett</span></p><button class="inv" data-do="finish">Fullfør</button></div>`;
+  e.style.bottom=$("nav").offsetHeight+"px"}
+ document.documentElement.style.setProperty("--bar",(on?e.offsetHeight:0)+"px")}
 const rout=()=>S.rout.find(r=>r.id===S.act?.rid);
 const lastIds=o=>(o.x||[]).map(e=>e.id||Object.keys(EX).find(i=>EX[i].n===e.n)||Object.keys(S.own).find(i=>S.own[i].n===e.n)).filter(i=>i&&ex(i));
 function styrke(){if(S.act&&!home)return okt();
@@ -142,12 +159,12 @@ function okt(){const A=S.act,[a,b]=count(),r=rout();$("#top").className="ses";
  $("#view").innerHTML=`<div class="stack"><div class="row sp"><p id="cnt" class="soft">${a} av ${b} sett gjort</p><button class="ghost" data-do="edit">${edit?"Ferdig med å endre":"Endre økta"}</button></div>
  ${edit?`<div><label for="rn">Navn på økta</label><input id="rn" type="text" maxlength="40" value="${esc(A.n)}"></div>`:""}
  ${A.x.filter(ex).map((id,i)=>{const e=ex(id),q=esc(id),nm=esc(e.n),D=A.sets[id]||[],kg=S.kg[id]||0,N=ns(id),u=esc(unit(id));
- return`<section class="card ${[...Array(N)].every((_,j)=>D[j])?"done":""}" data-card="${q}"><div class="row sp"><div><h3>${nm}</h3><p class="soft">${esc(e.m)}</p></div>${edit?`<div class="row" style="flex-wrap:nowrap;gap:6px">${i?`<button class="ic" style="background:var(--in)" data-up="${q}" aria-label="Flytt ${nm} opp">${I.up}</button>`:""}<button class="ic" style="background:var(--in)" data-rm="${q}" aria-label="Fjern ${nm}">${I.x}</button></div>`:""}</div>
+ return`<section class="card ${[...Array(N)].every((_,j)=>D[j])?"done":""}" data-card="${q}"><div class="row sp"><div><h3>${nm}</h3><p class="soft">${esc(e.m)}</p>${!edit&&last(id)?`<p class="last">Sist: ${last(id)}</p>`:""}</div>${edit?`<div class="row" style="flex-wrap:nowrap;gap:6px">${i?`<button class="ic" style="background:var(--in)" data-up="${q}" aria-label="Flytt ${nm} opp">${I.up}</button>`:""}<button class="ic" style="background:var(--in)" data-rm="${q}" aria-label="Fjern ${nm}">${I.x}</button></div>`:""}</div>
  ${edit?(S.own[id]?`<button class="ghost" data-own="${q}">Tilpass øvelsen</button>`:""):`<div class="sets">${[...Array(N)].map((_,j)=>`<button data-set="${q}" data-i="${j}" aria-pressed="${!!D[j]}" aria-label="${nm}, sett ${j+1}, ${u}">${D[j]?"✓":u}</button>`).join("")}</div>
  ${e.kg?`<div class="row kg sp"><span class="soft">Vekt</span><div><button data-kg="${q}" data-d="-1" aria-label="Mindre vekt, ${nm}">−</button><b>${kg?kgt(kg):"Uten"}</b><button data-kg="${q}" data-d="1" aria-label="Mer vekt, ${nm}">+</button></div></div>`:""}
  ${e.d||e.note?`<details data-ex="${q}" ${open.has(id)?"open":""}><summary>Slik gjør du</summary>${e.d?`<div class="poses">${e.P.map((p,j)=>fig(e,p,e.P.length<2?"Hold stillingen":j?"Slutt":"Start")).join("")}</div><ol>${e.d.map(x=>`<li>${x}</li>`).join("")}</ol><p class="tip">${e.t}</p>`:`<p class="note">${esc(e.note)}</p>`}</details>`:""}`}</section>`}).join("")}
  <button class="wide" data-do="pick" style="color:var(--link)">+ Legg til øvelse</button>
- ${edit?`${r?`<button class="ghost" data-do="delR">Slett økta fra Mine økter</button>`:""}`:`${A.x.length?`<button class="main wide" data-do="${A.t?"finish":"startS"}">${A.t?"Fullfør økta":"Start økta"}</button>`:""}
+ ${edit?`${r?`<button class="ghost" data-do="delR">Slett økta fra Mine økter</button>`:""}`:`${A.x.length&&!A.t?`<button class="main wide" data-do="startS">Start økta</button>`:""}
  <div class="row sp"><button class="ghost" data-do="rest" aria-pressed="${S.rest}">Pauseklokke: ${S.rest?"på":"av"}</button>${A.t?`<button class="ghost" data-do="abort">Avbryt økta</button>`:""}</div>
  <p class="soft">Velg en vekt der du kunne klart to repetisjoner til. Lær teknikken først, og øk litt om gangen.</p>`}</div>`;tick()}
 // Velg øvelser
@@ -192,7 +209,7 @@ function jogg(){const r=R(),h=!r?"Klar for en joggetur?":r.end?"Bra løpt!":r.on
  <section class="card"><label for="wt">Kroppsvekt i kg (valgfritt)</label><input id="wt" type="text" inputmode="decimal" value="${S.weight?String(S.weight).replace(".",","):""}"><p class="soft" style="margin-top:8px">Brukes bare til å anslå kalorier. Tallet er et grovt anslag.</p></section>
  <p class="soft">La skjermen være på og appen åpen under turen. Låser du telefonen, går tida videre, men GPS-en kan stoppe.</p></div>`;tick();draw()}
 function sum(){const r=R(),km=dec($("#km").value)||0,k=kcal(km,r.ms);$("#sum").textContent=[km?pace(km,r.ms)+" min per km":"Uten distanse",k?"ca. "+k+" kcal":""].filter(Boolean).join(" · ")}
-function tick(){if(restEnd){const l=restEnd-Date.now(),e=$("#rs");if(l<=0){restEnd=0;toast("Pausen er over. Neste sett!","",null,4000);try{navigator.vibrate?.(200)}catch{}}else if(e)e.textContent=hms(l+999)}
+function tick(){if(restEnd){const l=restEnd-Date.now(),e=$("#rs");if(l<=0){restEnd=0;bar();toast("Pausen er over. Neste sett!","",null,4000);try{navigator.vibrate?.(200)}catch{}}else if(e)e.textContent=hms(l+999)}
  const c=$(".sclk");if(c&&S.act)c.textContent=S.act.t?hms(Date.now()-S.act.t):"";
  const r=R();if(S.tab!=="jogg"||!$("#clk"))return;const ms=r?elapsed(r):0,km=r?r.m/1000:0;$("#clk").textContent=hms(ms);$("#d").textContent=no(km,2);$("#pc").textContent=pace(km,ms);$("#kc").textContent=(r&&kcal(km,ms))??"–";const g=r?.on?gps:"";if($("#gps").textContent!==g)$("#gps").textContent=g}
 function draw(){const c=$("#trace"),r=R();if(!c||c.hidden||!r)return;const w=c.clientWidth,h=c.clientHeight,q=devicePixelRatio||1,x=c.getContext("2d");c.width=w*q;c.height=h*q;x.scale(q,q);const A=r.seg.flat();
@@ -205,11 +222,11 @@ function logg(){const X=week().flatMap(d=>d.x),st=X.filter(o=>o.k==="s"),km=X.re
  const L=[...S.log].sort((a,b)=>b.t-a.t);
  $("#view").innerHTML=`<div class="stack">${L.length?L.map(o=>{const s=o.k==="s";return`<section class="card"><p class="soft">${new Date(o.t).toLocaleDateString("nb-NO",{weekday:"long",day:"numeric",month:"long"})}</p><h3>${s?esc(o.n):"Jogging"}</h3><p>${(s?[o.ms?mins(o.ms):"",`${+o.done} av ${+o.of} sett`]:[hms(o.ms),o.km?no(o.km,2)+" km":"",o.km?pace(o.km,o.ms)+" min per km":"",o.kcal?"ca. "+ +o.kcal+" kcal":""]).filter(Boolean).join(" · ")}</p>${s&&o.x?.length?`<p class="soft">${o.x.map(e=>esc(e.n)+(e.kg?" "+kgt(+e.kg):"")).join(", ")}</p>`:""}<div class="row sp" style="margin-top:10px">${s&&lastIds(o).length?`<button class="main" data-rep="${esc(o.id)}">Gjenta økta</button>`:"<span></span>"}<button class="ghost" data-del="${esc(o.id)}">Slett</button></div></section>`}).join(""):`<h2 style="margin-top:0">Ingen økter ennå</h2><p>Når du har fullført en økt eller en joggetur, dukker den opp her.</p><button class="main wide" data-tab="styrke">Velg en økt</button>`}
  <details><summary>Sikkerhetskopi</summary><p class="soft">Øktene ligger bare på denne telefonen. Lagre en kopi hvis du skal bytte telefon.</p><div class="stack" style="margin-top:10px">${top===self?`<button data-do="export">Lagre kopi</button>`:""}<div><label for="imp">Hent inn kopi</label><input id="imp" type="file" accept=".json,application/json" style="margin-top:6px"></div></div></details></div>`}
-function render(){$("#top").className="";document.querySelectorAll("nav button").forEach(b=>b.dataset.tab===S.tab?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));({styrke,jogg,logg})[S.tab]();if(!saveOK)toast("Kunne ikke lagre på telefonen. Øktene kan bli borte.")}
+function render(){$("#top").className="";document.querySelectorAll("nav button").forEach(b=>b.dataset.tab===S.tab?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));({styrke,jogg,logg})[S.tab]();bar();if(!saveOK)toast("Kunne ikke lagre på telefonen. Øktene kan bli borte.")}
 const up=()=>{save();render()},refocus=s=>document.querySelector(s)?.focus({preventScroll:true}),shut=()=>$("#dlg").open&&$("#dlg").close();
 const leave=()=>{const A=S.act,r=rout();if(A&&!A.t){if(r&&!r.x.length)S.rout=S.rout.filter(q=>q!==r);S.act=null}edit=false;home=true};
 const DO={undo(){$("#toast").hidden=true;const f=undoFn;undoFn=null;f?.()},close:shut,
- back(){leave();up();scrollTo(0,0)},resumeS(){home=false;render();scrollTo(0,0)},
+ skip(){restEnd=0;bar()},back(){leave();up();scrollTo(0,0)},resumeS(){home=false;render();scrollTo(0,0)},
  newR(){if(busy())return;const r={id:"r"+uid(),n:"Min økt",x:[]};S.rout.push(r);begin(r.id,r.n,[]);edit=true;render();picker()},
  std(){for(const p of PRO)if(!S.rout.some(r=>r.id===p.id))S.rout.push({...p,x:[...p.x]});up()},
  startS(){S.act.t=S.act.last=Date.now();up();scrollTo(0,0)},
@@ -220,7 +237,7 @@ const DO={undo(){$("#toast").hidden=true;const f=undoFn;undoFn=null;f?.()},close
  delR(){const r=rout(),i=S.rout.indexOf(r),A=S.act;S.rout.splice(i,1);if(A.t)A.rid=null;else S.act=null;edit=false;home=!A.t;up();toast(esc(r.n)+" er slettet","Angre",()=>{S.rout.splice(i,0,r);if(A.t)A.rid=r.id;up()})},
  abort(){const A=S.act;hush();S.act=null;up();scrollTo(0,0);toast("Økta er avbrutt","Angre",()=>{S.act=A;home=false;up()})},
  finish(){const[a,b]=count(),A=S.act;if(!a){toast("Kryss av minst ett sett først");return}hush();
-  const x=A.x.filter(ex),o={id:uid(),k:"s",t:A.t,ms:used(),n:A.n,rid:A.rid,done:a,of:b,x:x.map(i=>({id:i,n:ex(i).n,kg:ex(i).kg&&S.kg[i]||0}))};
+  const x=A.x.filter(ex),o={id:uid(),k:"s",t:A.t,ms:used(),n:A.n,rid:A.rid,done:a,of:b,x:x.map(i=>({id:i,n:ex(i).n,kg:ex(i).kg&&S.kg[i]||0,s:(A.sets[i]||[]).slice(0,ns(i)).filter(Boolean).length,u:unit(i)}))};
   S.log.push(o);S.act=null;home=false;edit=false;undoFn=()=>{S.log=S.log.filter(q=>q.id!==o.id);S.act=A;home=false;up()};up();scrollTo(0,0);
   $("#dlg").innerHTML=`<div class="dh"><h2 style="font-size:32px;text-align:center;margin-top:12px">Bra jobba!</h2><p class="soft" style="text-align:center">${esc(o.n)} er lagret i historikken.</p><div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr));margin:22px 0"><div><b class="num">${hms(o.ms)}</b>trent</div><div><b class="num">${a} av ${b}</b>sett</div></div></div><div class="db stack"><button class="main wide" data-do="close">Ferdig</button><button class="ghost" style="width:100%" data-do="unfin">Angre, jeg er ikke ferdig</button></div>`;$("#dlg").showModal()},
  unfin(){shut();DO.undo()},
@@ -239,7 +256,7 @@ document.addEventListener("click",ev=>{if(ev.target===$("#dlg"))return shut();co
  else if(d.set){const D=A.sets[d.set]||=[],i=+d.i;D[i]=!D[i];const first=!A.t;if(first)A.t=Date.now();A.last=Date.now();save();
   if(first){render();refocus(`[data-set="${CSS.escape(d.set)}"][data-i="${i}"]`)}else{b.setAttribute("aria-pressed",!!D[i]);b.textContent=D[i]?"✓":unit(d.set);b.closest(".card").classList.toggle("done",[...Array(ns(d.set))].every((_,j)=>D[j]))}
   const[a,n]=count();$("#cnt").textContent=`${a} av ${n} sett gjort`;$("#pb").style.width=a/n*100+"%";
-  if(D[i]&&a===n){restEnd=0;toast("Alle settene er gjort!","Fullfør",DO.finish,0)}else if(D[i]&&S.rest){restEnd=Date.now()+60000;toast(`Pause <b class="num" id="rs">01:00</b>`,"Hopp over",()=>{restEnd=0},0)}else if(!D[i])hush()}
+  if(D[i]&&a===n){restEnd=0;toast("Alle settene er gjort!","",null,4000)}else if(D[i]&&S.rest){restEnd=Date.now()+60000;$("#toast").hidden=true}else if(!D[i])hush();bar()}
  else if(d.kg){const k=S.kg[d.kg]||0;S.kg[d.kg]=Math.max(0,Math.min(200,k+d.d*(k<10||(k===10&&d.d<0)?1:2.5)));save();b.parentNode.querySelector("b").textContent=S.kg[d.kg]?kgt(S.kg[d.kg]):"Uten"}
  else if(d.tog){setX(A.x.includes(d.tog)?A.x.filter(i=>i!==d.tog):[...A.x,d.tog]);save();const on=A.x.includes(d.tog);b.setAttribute("aria-pressed",on);b.querySelector(".plus").textContent=on?"✓":"+"}
  else if(d.rm){const o=[...A.x];setX(o.filter(i=>i!==d.rm));up();toast(esc(ex(d.rm).n)+" er fjernet","Angre",()=>{if(S.act===A){setX(o);up()}})}
@@ -255,7 +272,7 @@ document.addEventListener("input",e=>{const v=e.target.value;if(e.target.id==="q
 document.addEventListener("change",async e=>{if(e.target.id!=="imp"||!e.target.files[0])return;try{const o=JSON.parse(await e.target.files[0].text());if(o.v!==1||!Array.isArray(o.log))throw 0;const old=S;S={...load(o),run:old.run,tab:"logg"};up();toast("Kopien er hentet inn","Angre",()=>{S=old;up()})}catch{toast("Denne fila er ikke en kopi fra Treningsappen")}});
 document.addEventListener("toggle",e=>{const i=e.target.dataset?.ex;if(i)e.target.open?open.add(i):open.delete(i)},true);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)return;tick();if(R()?.on){awake(true);gpsOff();gpsOn()}});
-addEventListener("resize",draw);
+addEventListener("resize",()=>{draw();bar()});
 render();if(R()?.on){gpsOn();awake(true)}
 setInterval(tick,500);
 if(top===self&&location.protocol.startsWith("http")){const l=document.createElement("link");l.rel="manifest";l.href="manifest.webmanifest";document.head.append(l);const a=document.createElement("link");a.rel="apple-touch-icon";a.href="ikon-192.png";document.head.append(a);navigator.serviceWorker?.register("sw.js").catch(()=>{});navigator.storage?.persist?.()}
