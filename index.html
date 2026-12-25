@@ -82,11 +82,24 @@ label{font-weight:700;display:block}label+input,label+textarea{margin-top:6px}
 .av .acts{display:flex;gap:8px}.av .acts button{flex:1;padding-inline:8px}
 .pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pick button{padding:4px 2px 6px;border-radius:18px;background:var(--box);font-size:14px}.pick svg{width:100%;display:block}
 .pick [aria-pressed=true]{background:var(--pri);color:#fff}
+.star{width:18px;height:18px;fill:#ffd23f;stroke:#12142b;stroke-width:1.5;stroke-linejoin:round;vertical-align:-3px;margin-right:4px;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips .last{margin:0}
+.pt{display:inline-flex;align-items:center;padding:3px 10px;border-radius:10px;background:var(--in);font-size:14px;font-weight:800}.pt::after{content:"+1 poeng når alt er krysset av"}.card.done .pt{background:#ffd23f;color:#12142b}.card.done .pt::after{content:"1 poeng klart!"}
+.av summary{color:#fff}.rules{margin:0 0 4px;padding-left:20px;font-size:14px}
+#fest{position:fixed;inset:0;z-index:8;pointer-events:none;display:grid;place-items:center}
+.pop{background:var(--bg);color:var(--ink);border-radius:28px;padding:20px 26px;width:min(86vw,340px);text-align:center;box-shadow:0 18px 50px #0007;border:4px solid #ffd23f;animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+.pop b{display:block;font-size:30px;font-weight:800;line-height:1.15}.pop span{display:block;margin-top:4px;font-weight:700}.pop>.star{width:76px;height:76px;margin:0 0 6px}.pop>svg:not(.star){width:170px;display:block;margin:auto}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden}.confetti i{position:absolute;top:-20px;width:9px;height:15px;border-radius:2px;animation:fall 1.8s ease-in forwards}
+.win{text-align:center;overflow-y:auto}.win>svg{width:150px}.win h2{font-size:34px}.plusp{font-size:38px;font-weight:800;margin-top:6px}.plusp .star{width:34px;height:34px;vertical-align:-4px}
+.tick{animation:pop .4s cubic-bezier(.2,2,.4,1)}
+@keyframes pop{from{transform:scale(.6)}}@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+@media(prefers-reduced-motion:reduce){.confetti{display:none}.pop,.tick{animation:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <header id="top"><div class="in" id="head"></div></header>
 <main class="in" id="view"></main>
 <div id="toast" role="status" hidden></div>
+<div id="fest" role="status" hidden></div>
 <section id="bar" aria-label="Økta" hidden></section>
 <dialog id="dlg"></dialog>
 <nav aria-label="Hovedmeny"><button data-tab="styrke"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6v12M17 6v12M3.5 9v6M20.5 9v6M7 12h10"/></svg>Styrke</button><button data-tab="jogg"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="15" cy="4.5" r="1.8"/><path d="M8 9.5l4-2 3 2.5-3 4 3 2.500-1 4.500M15 10l1.500 2H19M11 15l-2 2.500H5"/></svg>Jogging</button><button data-tab="logg"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8.500 3v4M15.500 3v4"/></svg>Historikk</button></nav>
@@ -120,14 +133,37 @@ pull:{n:"Pull-ups",m:"Rygg og armer",x:"bar",P:[{h:[69,14],s:[60,24],e:[61,9],a:
 situp:{n:"Sit-ups",m:"Mage",P:[{h:[14,83],s:[28,87],e:[40,79],a:[52,75],p:[56,87],k:[72,69],f:[84,90]},{h:[50,49],s:[45,63],e:[58,67],a:[71,64],p:[56,87],k:[72,69],f:[84,90]}],
  d:["Ligg på ryggen med bøyde knær.","Rull overkroppen rolig opp.","Senk deg rolig ned igjen."],t:"Ikke dra i nakken."},
 taa:{n:"Tåhev",m:"Legger",kg:1,P:[{...stand,t:[70,91]},{h:[62,4],s:[62,18],e:[64,33],a:[66,48],p:[62,43],k:[62,63],f:[61,81],t:[70,91]}],
- d:["Stå rett med føttene i hoftebredde.","Løft hælene så høyt du kan.","Senk rolig ned."],t:"Hold i en vegg hvis du mister balansen."}};
-const PRO=[{id:"hele",n:"Hele kroppen",x:["kneboy","push","roing","hofte","planke"]},{id:"over",n:"Overkropp",x:["push","roing","skulder","curl","pull"]},{id:"bein",n:"Bein og mage",x:["utfall","mark","hofte","taa","situp"]}];
+ d:["Stå rett med føttene i hoftebredde.","Løft hælene så høyt du kan.","Senk rolig ned."],t:"Hold i en vegg hvis du mister balansen."},
+knepush:{n:"Push-ups på knærne",m:"Bryst og armer",P:[{h:[97,49],s:[84,56],e:[84,73],a:[84,90],p:[60,73],k:[42,90],f:[24,82],t:[22,77]},{h:[98,74],s:[84,78],e:[71,70],a:[84,90],p:[61,85],k:[42,91],f:[24,82],t:[22,77]}],
+ d:["Sett knærne og hendene i gulvet.","Senk brystet rolig mot gulvet.","Press deg opp til armene er strake."],t:"Hold ryggen rett fra hode til knær."},
+kneloft:{n:"Høye kneløft",m:"Kondisjon og mage",u:"20 s",P:[{...stand},{...stand,a:[76,40],k:[79,53],f:[76,73],k2:[60,72],f2:[60,90],t2:[70,91]}],
+ d:["Stå rett med armene klare.","Løft ett kne opp til hofta.","Bytt bein i raskt tempo, som om du løper på stedet."],t:"Land mykt på tærne."},
+hopp:{n:"Knebøyhopp",m:"Lår og rumpe",P:[{h:[64,37],s:[57,49],e:[55,65],a:[62,76],p:[40,70],k:[63,72],f:[56,90]},{h:[60,1],s:[60,15],e:[68,4],a:[70,-9],p:[60,40],k:[61,60],f:[60,78],t:[66,84]}],
+ d:["Sett deg ned i en liten knebøy.","Hopp rett opp og strekk armene.","Land mykt med bøyde knær."],t:"Stille landing er god landing."},
+klatrer:{n:"Fjellklatrer",m:"Mage og kondisjon",u:"20 s",P:[{h:[97,49],s:[84,56],e:[84,73],a:[84,90],p:[56,69],k:[35,79],f:[14,88],t:[15,92]},{h:[97,49],s:[84,56],e:[84,73],a:[84,90],p:[55,66],k:[72,79],f:[55,87],k2:[35,79],f2:[14,88],t2:[15,92]}],
+ d:["Start i push-up-stillingen med strake armer.","Trekk ett kne fram mot brystet.","Bytt bein, rolig først og fortere etter hvert."],t:"Hold rumpa nede."},
+superman:{n:"Supermann",m:"Rygg og rumpe",P:[{h:[96,84],s:[82,87],e:[96,89],a:[110,90],p:[52,88],k:[34,89],f:[16,90],t:[9,92]},{h:[96,68],s:[82,77],e:[96,73],a:[110,68],p:[52,88],k:[34,84],f:[17,75],t:[10,74]}],
+ d:["Ligg på magen med armene strakt fram.","Løft armer, bryst og bein litt opp fra gulvet.","Hold et øyeblikk, og senk rolig."],t:"Se ned i gulvet, så nakken får det bra."},
+fuglehund:{n:"Fuglehunden",m:"Mage og rygg",P:[{h:[94,56],s:[80,63],e:[80,77],a:[80,90],p:[46,65],k:[46,90],f:[28,90],t:[22,92]},{h:[94,56],s:[80,63],e:[95,60],a:[111,57],p:[46,65],k:[29,65],f:[11,63],t:[6,66],k2:[46,90],f2:[28,90],t2:[22,92]}],
+ d:["Stå på alle fire.","Strekk ut en arm og det motsatte beinet.","Hold to sekunder, og bytt side."],t:"Se for deg et glass vann på ryggen."},
+veggsitt:{n:"Veggsitt",m:"Lår",u:"20 s",x:"wall",P:[{h:[43,26],s:[43,40],e:[50,54],a:[62,62],p:[43,66],k:[67,66],f:[67,90]}],
+ d:["Len ryggen mot en vegg.","Gli ned til knærne er bøyd, som på en usynlig stol.","Hold stillingen i 20 sekunder."],t:"Knærne rett over anklene."},
+dips:{n:"Dips på benk",m:"Overarmer",x:"seat",P:[{h:[58,26],s:[55,40],e:[47,54],a:[45,68],p:[56,66],k:[78,70],f:[96,90]},{h:[58,42],s:[55,56],e:[37,55],a:[45,68],p:[56,82],k:[78,73],f:[96,90]}],
+ d:["Sett hendene på kanten av en stødig benk eller stol.","Bøy albuene og senk rumpa mot gulvet.","Press deg opp igjen."],t:"Sjekk at stolen ikke kan skli."},
+beinloft:{n:"Beinløft",m:"Mage",P:[{h:[14,83],s:[28,87],e:[40,90],a:[53,90],p:[56,87],k:[76,87],f:[96,87]},{h:[14,83],s:[28,87],e:[40,90],a:[53,90],p:[56,87],k:[62,67],f:[68,47]}],
+ d:["Ligg på ryggen med strake bein.","Løft beina rolig opp.","Senk dem nesten helt ned, uten å dunke."],t:"Press korsryggen mot gulvet. Bøy knærne hvis det er tungt."},
+sykkel:{n:"Sykkelen",m:"Mage",u:"20 s",P:[{h:[24,70],s:[35,80],e:[34,65],a:[24,66],p:[58,87],k:[60,63],f:[79,66],k2:[81,79],f2:[103,76],t2:[108,73]},{h:[24,70],s:[35,80],e:[34,65],a:[24,66],p:[58,87],k:[81,79],f:[103,76],t:[108,73],k2:[60,63],f2:[79,66],t2:[84,67]}],
+ d:["Ligg på ryggen med hendene ved ørene.","Trekk ett kne inn mens det andre beinet strekkes ut.","Tråkk rolig rundt, som på sykkel."],t:"Ikke dra i nakken."},
+sidehev:{n:"Sidehev",m:"Skuldre",kg:1,P:[{...stand},{...stand,e:[75,30],a:[91,30]}],
+ d:["Stå rett med lette vekter eller vannflasker.","Løft armene ut til de er i skulderhøyde.","Senk rolig ned."],t:"Velg lett vekt."}};
+const PRO=[{id:"hele",n:"Hele kroppen",x:["kneboy","push","roing","hofte","planke"]},{id:"over",n:"Overkropp",x:["push","roing","skulder","curl","pull"]},{id:"bein",n:"Bein og mage",x:["utfall","mark","hofte","taa","situp"]},{id:"moro",n:"Uten utstyr",x:["hopp","knepush","superman","kneloft","veggsitt"]}];
 const KEY="treningsappen-v1",$=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
-const fresh=()=>({v:1,tab:"styrke",rout:PRO.map(p=>({...p,x:[...p.x]})),act:null,own:{},kg:{},log:[],run:null,weight:null,rest:true});
+const fresh=()=>({v:1,tab:"styrke",rout:PRO.map(p=>({...p,x:[...p.x]})),act:null,own:{},kg:{},log:[],run:null,weight:null,rest:true,moro:true});
 // Data fra første versjon: egne lister og påbegynt økt flyttes over
 function load(o){const s={...fresh(),...o};
  if(!o.rout){if(o.lists)for(const r of s.rout)if(o.lists[r.id])r.x=[...o.lists[r.id]];
   const q=o.ses?.[o.pro],r=s.rout.find(r=>r.id===o.pro);if(r&&q&&Object.values(q).some(a=>a.some(Boolean)))s.act={rid:r.id,n:r.n,x:[...r.x],sets:q,t:Date.now(),last:Date.now()}}
+ if(!o.moro&&!s.rout.some(r=>r.id==="moro"))s.rout.push({...PRO[3],x:[...PRO[3].x]});
  delete s.lists;delete s.ses;delete s.pro;delete s.start;return s}
 let S=fresh(),edit=false,open=new Set(),undoFn=null,toastT,restEnd=0,watch=null,lock=null,gps="",saveOK=true,home=false,form=null;
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.v===1)S=load(o)}catch{}
@@ -140,7 +176,7 @@ const ex=id=>EX[id]||S.own[id],ns=id=>ex(id)?.ns||3,unit=id=>ex(id)?.u||"10",nam
 const day=t=>{const d=new Date(t);return new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()};
 function fig(e,p,cap){
  const L=(...a)=>`<polyline points="${a.map(q=>q.join()).join(" ")}"/>`,t=p.t||[p.f[0]+10,p.f[1]+1];
- return `<figure><svg viewBox="0 -14 120 110" role="img" aria-label="${esc(e.n)}, ${cap.toLowerCase()}"><path d="M4 95H116" stroke="var(--line)" stroke-width="2"/>${e.x==="bench"?'<path d="M10 72H70M20 72V94M62 72V94" stroke="var(--soft)" stroke-width="5" fill="none"/>':e.x==="bar"?'<path d="M30 -8H92" stroke="var(--soft)" stroke-width="4"/>':""}<g fill="none" stroke="var(--fig)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">${p.k2?`<g opacity=".55">${L(p.p,p.k2,p.f2,p.t2)}</g>`:""}${L(p.p,p.k,p.f,t)}<g stroke-width="11">${L(p.s,p.p)}</g></g><circle cx="${p.h[0]}" cy="${p.h[1]}" r="8.5" fill="var(--fig)"/><g fill="none" stroke="var(--ink)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">${L(p.s,p.e,p.a)}</g>${e.kg&&!e.nohand?`<circle cx="${p.a[0]}" cy="${p.a[1]}" r="6" fill="var(--acc)"/>`:""}</svg>${cap}</figure>`}
+ return `<figure><svg viewBox="0 -14 120 110" role="img" aria-label="${esc(e.n)}, ${cap.toLowerCase()}"><path d="M4 95H116" stroke="var(--line)" stroke-width="2"/>${e.x==="bench"?'<path d="M10 72H70M20 72V94M62 72V94" stroke="var(--soft)" stroke-width="5" fill="none"/>':e.x==="bar"?'<path d="M30 -8H92" stroke="var(--soft)" stroke-width="4"/>':e.x==="wall"?'<path d="M34 2V95" stroke="var(--soft)" stroke-width="5"/>':e.x==="seat"?'<path d="M16 73H49M22 73V94M44 73V94" stroke="var(--soft)" stroke-width="5" fill="none"/>':""}<g fill="none" stroke="var(--fig)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">${p.k2?`<g opacity=".55">${L(p.p,p.k2,p.f2,p.t2)}</g>`:""}${L(p.p,p.k,p.f,t)}<g stroke-width="11">${L(p.s,p.p)}</g></g><circle cx="${p.h[0]}" cy="${p.h[1]}" r="8.5" fill="var(--fig)"/><g fill="none" stroke="var(--ink)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">${L(p.s,p.e,p.a)}</g>${e.kg&&!e.nohand?`<circle cx="${p.a[0]}" cy="${p.a[1]}" r="6" fill="var(--acc)"/>`:""}</svg>${cap}</figure>`}
 const thumb=x=>{const id=x.find(i=>EX[i]),e=id&&EX[id];return e?fig(e,e.P[e.P.length-1],"").match(/<svg[\s\S]*<\/svg>/)[0].replace(/role="img" aria-label="[^"]*"/,'aria-hidden="true"'):`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="var(--fig)" stroke-width="2" stroke-linecap="round"><path d="M8 8v8M16 8v8M5.500 10v4M18.500 10v4M8 12h8"/></svg>`};
 const I={back:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',up:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',x:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
 function toast(msg,btn,fn,ms=7000){clearTimeout(toastT);undoFn=fn;$("#toast").innerHTML=`<span>${msg}</span>${btn?`<button data-do="undo">${btn}</button>`:""}`;$("#toast").hidden=false;if(ms)toastT=setTimeout(()=>{$("#toast").hidden=true},ms)}
@@ -154,8 +190,8 @@ function last(id){const n=ex(id).n;for(const o of [...S.log].sort((a,b)=>b.t-a.t
  if(!e||e.s===0||!(e.s||+e.kg))continue;return[e.s?`${+e.s} × ${esc(e.u||"10")}`:"",+e.kg?kgt(+e.kg):""].filter(Boolean).join(" · ")}return""}
 // Fast linje under økta: pause, framdrift og fullfør
 function bar(){const e=$("#bar"),A=S.act,on=!!(A?.t&&S.tab==="styrke"&&!home&&!edit);e.hidden=!on;
- if(on){const x=A.x.filter(ex),[a,b]=count(),k=x.filter(i=>[...Array(ns(i))].every((_,j)=>A.sets[i]?.[j])).length;
-  e.innerHTML=`${restEnd?`<div class="row sp rest"><p>Pause <b class="num" id="rs">${hms(restEnd-Date.now()+999)}</b></p><button data-do="skip">Hopp over</button></div>`:""}<div class="row sp"><p class="prog"><b>${k} av ${x.length} øvelser</b><span>${a} av ${b} sett</span></p><button class="inv" data-do="finish">Fullfør</button></div>`;
+ if(on){const x=A.x.filter(ex),[a,b]=count(),k=x.filter(i=>[...Array(ns(i))].every((_,j)=>A.sets[i]?.[j])).length,gain=score(Date.now(),[...S.log,entry()]).p-score().p;
+  e.innerHTML=`${restEnd?`<div class="row sp rest"><p>Pause <b class="num" id="rs">${hms(restEnd-Date.now()+999)}</b></p><button data-do="skip">Hopp over</button></div>`:""}<div class="row sp"><p class="prog"><b>${STAR}${gain?`${gain} poeng ${gain===1?"klart":"klare"}`:score().today>=DAG?"Maks poeng i dag":"0 poeng ennå"}</b><span>${k} av ${x.length} øvelser · trykk Fullfør</span></p><button class="inv" data-do="finish">Fullfør</button></div>`;
   e.style.bottom=$("nav").offsetHeight+"px"}
  document.documentElement.style.setProperty("--bar",(on?e.offsetHeight:0)+"px")}
 // Karakteren: egne figurer som blir sterkere med poengene
@@ -199,11 +235,23 @@ function hero(id,l,label){const h=HERO[id],o="#12142b",m=l,sw=(h.g?17:20)+m*3.6,
  if(id==="flamme")out+=shape("M56 44Q52 18 80 18Q108 18 104 44Q96 28 72 32Q68 40 56 44Z",h.hair)+dot(71,27,7,"#ffcc33")+dot(89,27,7,"#ffcc33")+`<path d="M78 27h4" stroke="${o}" stroke-width="3"/>`;
  if(l>=4)out+=shape("M65 15L62 -1L72 7L80 -5L88 7L98 -1L95 15Z","#ffd84d");
  return`<svg viewBox="0 -8 160 192" ${label?`role="img" aria-label="${label}"`:'aria-hidden="true"'}>${back}${out}</svg>`}
-// Poeng 0–100 regnes ut fra historikken. Opptil 5 per dag, og 2 trekkes for hver dag etter en uke uten trening.
-const worth=o=>o.k==="s"?Math.max(1,Math.round(Math.min(1,o.done/15)*4)):Math.min(3,Math.max(1,Math.round((o.km||o.ms/6e5)/1.5)));
-function score(now=Date.now()){let p=0,prev=null,got=0;const d=t=>Math.round(day(t)/864e5),lost=to=>prev===null?0:Math.max(0,to-prev-7)*2;
- for(const o of [...S.log].sort((a,b)=>a.t-b.t)){const n=d(o.t);if(n!==prev){p=Math.max(0,p-lost(n));prev=n;got=0}const add=Math.min(worth(o),5-got);got+=add;p=Math.min(100,p+add)}
- const idle=prev===null?0:d(now)-prev;return{p:Math.max(0,p-lost(d(now))),left:prev===null?null:8-idle}}
+// Poeng 0–100: 1 for hver ferdige øvelse, 2 i bonus for hele økta, 2 for en joggetur. Høyst 7 per dag.
+const DAG=7,full=o=>{const x=o.x||[];if(x[0]?.N)return x.filter(e=>e.s>=e.N).length;return o.done>=o.of?x.length||Math.floor(o.done/3):Math.min(x.length||99,Math.floor(o.done/3))};
+const worth=o=>o.k==="s"?full(o)+(o.of&&o.done>=o.of?2:0):o.ms>=3e5||o.km>=.5?2:0;
+function score(now=Date.now(),log=S.log){let p=0,prev=null,got=0,today=0;const d=t=>Math.round(day(t)/864e5),lost=to=>prev===null?0:Math.max(0,to-prev-7)*2;
+ for(const o of [...log].sort((a,b)=>a.t-b.t)){const n=d(o.t);if(n!==prev){p=Math.max(0,p-lost(n));prev=n;got=0}const add=Math.min(worth(o),DAG-got);got+=add;p=Math.min(100,p+add)}
+ if(prev===d(now))today=got;const idle=prev===null?0:d(now)-prev;return{p:Math.max(0,p-lost(d(now))),left:prev===null?null:8-idle,today}}
+// Økta slik den blir lagret, og poengene den gir
+const entry=()=>{const A=S.act,[a,b]=count(),x=A.x.filter(ex);return{id:uid(),k:"s",t:A.t||Date.now(),ms:used(),n:A.n,rid:A.rid,done:a,of:b,x:x.map(i=>({id:i,n:ex(i).n,kg:ex(i).kg&&S.kg[i]||0,s:(A.sets[i]||[]).slice(0,ns(i)).filter(Boolean).length,N:ns(i),u:unit(i)}))}};
+const STAR='<svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.500 7 .800-5.200 4.800 1.400 7-6.200-3.600-6.200 3.600 1.400-7L2 9.300l7-.800z"/></svg>';
+const rules=`<ul class="rules"><li><b>1 sett</b> fyller opp øvelsen</li><li><b>Ferdig øvelse</b> (alle settene) gir <b>1 poeng</b></li><li><b>Hele økta ferdig</b> gir <b>2 bonuspoeng</b></li><li><b>Joggetur</b> på minst 5 minutter gir <b>2 poeng</b></li><li>Høyst ${DAG} poeng per dag, for kroppen trenger hvile</li></ul>`;
+// Feiring
+let festT;
+const confetti=n=>`<div class="confetti" aria-hidden="true">${Array.from({length:n},(_,i)=>`<i style="left:${Math.random()*100}%;animation-delay:${(Math.random()*.5).toFixed(2)}s;background:${["#ffd23f","#ff4d8d","#35e0ff","#7dff9b","#ff7a1a"][i%5]}"></i>`).join("")}</div>`;
+function fest(title,text,big){clearTimeout(festT);const h=HERO[S.hero]?S.hero:"blitz",e=$("#fest");
+ e.innerHTML=`${confetti(big?70:28)}<div class="pop ${big?"stor":""}">${big?hero(h,level(score().p)):STAR}<b>${title}</b><span>${text}</span></div>`;e.hidden=false;
+ try{navigator.vibrate?.(big?[120,60,200]:100)}catch{}festT=setTimeout(()=>{e.hidden=true},big?3000:2000)}
+const cheer=()=>["Supert!","Rått!","Kjempebra!","Sterkt jobbet!","Du klarte det!"][Math.random()*5|0];
 // Ukesstreak: uker på rad der ukesmålet er nådd. Uka du er i, bryter den ikke før den er over.
 function streak(now=Date.now()){const d=t=>Math.round(day(t)/864e5),wk=t=>Math.floor((d(t)+3)/7),goal=S.goal||2,n={};
  for(const o of S.log)n[wk(o.t)]=(n[wk(o.t)]||0)+1;
@@ -218,13 +266,13 @@ function mood(m){const o="#12142b",line=`fill="none" stroke="${o}" stroke-width=
  else g=`<circle cx="32" cy="34" r="27" fill="${m==="sur"?"#9aa0b8":"#ffd23f"}" stroke="${o}" stroke-width="2.500"/>${eyes}`+(m==="sur"?`<path d="M18 28l12 5M46 28l-12 5M22 51q10-10 20 0" ${line}/>`:`<path d="M24 47q8 5 16 0" ${line}/>`);
  return`<svg viewBox="0 0 64 64" aria-hidden="true">${g}</svg>`}
 function streakRow(){const t=streak(),left=t.goal-t.done,igjen=`${left} ${left===1?"økt":"økter"} igjen denne uka.`;
- const msg=t.idle===null?"Fullfør en økt for å starte streaken.":t.mood==="sur"?"Sofaen savner deg ikke så mye som vektene gjør.":t.mood==="bal"?`Du er i fyr og flamme! ${left>0?igjen:""}`:t.mood==="flamme"?"Sterkt! Ukesmålet er i boks.":igjen;
+ const msg=t.idle===null?"Fullfør en økt for å starte streaken.":t.mood==="sur"?"Vektene savner deg! En liten økt får deg i gang igjen.":t.mood==="bal"?`Du er i fyr og flamme! ${left>0?igjen:""}`:t.mood==="flamme"?"Sterkt! Ukesmålet er i boks.":igjen;
  return`<div class="streak">${mood(t.mood)}<p><b>${t.run} ${t.run===1?"uke":"uker"} på rad</b><span>${msg}</span><span>${Math.min(t.done,t.goal)} av ${t.goal} denne uka · Rekord: ${t.best}</span></p></div>`}
 const picks=()=>`<div class="pick">${Object.entries(HERO).map(([id,h])=>`<button data-hero="${id}" aria-pressed="${S.hero===id}">${hero(id,2)}${h.n}</button>`).join("")}</div>`;
 function card(){if(!HERO[S.hero])return`<section class="card"><h2>Velg karakteren din</h2><p class="soft" style="margin:4px 0 12px">Den blir sterkere jo mer du trener.</p>${picks()}</section>`;
  const{p,left}=score(),l=level(p),R=RANK[l],N=RANK[l+1],h=HERO[S.hero],T=totals();
  const msg=left===null?"Fullfør en økt for å få de første poengene.":p===0?"Tren en økt for å komme i gang igjen.":left<=0?"Du mister 2 poeng hver dag til du trener.":left<=3?`Tren innen ${left} ${left===1?"dag":"dager"}, ellers mister du poeng.`:N?`${N.p-p} poeng til ${N.n}.`:"Du er på toppen. Hold det gående!";
- return`<section class="av" style="--r1:${R.r[0]};--r2:${R.r[1]}" aria-label="Karakteren din">${streakRow()}<div class="top">${hero(S.hero,l,`${h.n}, nivå ${l+1}`)}<div class="info"><span class="tag">Nivå ${l+1} av ${RANK.length}</span><h2>${h.n}</h2><p><b>${R.n}</b></p><p class="pts num">${p}<small>poeng</small></p></div></div><div class="bar" role="progressbar" aria-label="Fram til neste nivå" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${N?Math.round((p-R.p)/(N.p-R.p)*100):100}"><i style="width:${N?(p-R.p)/(N.p-R.p)*100:100}%"></i></div><p class="msg">${msg}</p><div class="stats"><div><b class="num">${T.days}</b>${T.days===1?"dag":"dager"} trent</div><div><b class="num">${T.ses}</b>${T.ses===1?"økt":"økter"}</div><div><b class="num">${T.ex}</b>${T.ex===1?"øvelse":"øvelser"}</div></div><div class="acts"><button data-do="goal">Mål: ${S.goal||2} i uka</button><button data-do="hero">Bytt karakter</button></div></section>`}
+ return`<section class="av" style="--r1:${R.r[0]};--r2:${R.r[1]}" aria-label="Karakteren din">${streakRow()}<div class="top">${hero(S.hero,l,`${h.n}, nivå ${l+1}`)}<div class="info"><span class="tag">Nivå ${l+1} av ${RANK.length}</span><h2>${h.n}</h2><p><b>${R.n}</b></p><p class="pts num">${p}<small>poeng</small></p></div></div><div class="bar" role="progressbar" aria-label="Fram til neste nivå" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${N?Math.round((p-R.p)/(N.p-R.p)*100):100}"><i style="width:${N?(p-R.p)/(N.p-R.p)*100:100}%"></i></div><p class="msg">${msg}</p><div class="stats"><div><b class="num">${T.days}</b>${T.days===1?"dag":"dager"} trent</div><div><b class="num">${T.ses}</b>${T.ses===1?"økt":"økter"}</div><div><b class="num">${T.ex}</b>${T.ex===1?"øvelse":"øvelser"}</div></div><details><summary>Slik får du poeng</summary>${rules}</details><div class="acts"><button data-do="goal">Mål: ${S.goal||2} i uka</button><button data-do="hero">Bytt karakter</button></div></section>`}
 const rout=()=>S.rout.find(r=>r.id===S.act?.rid);
 const lastIds=o=>(o.x||[]).map(e=>e.id||Object.keys(EX).find(i=>EX[i].n===e.n)||Object.keys(S.own).find(i=>S.own[i].n===e.n)).filter(i=>i&&ex(i));
 function styrke(){if(S.act&&!home)return okt();
@@ -239,7 +287,7 @@ function okt(){const A=S.act,[a,b]=count(),r=rout();$("#top").className="ses";
  $("#view").innerHTML=`<div class="stack"><div class="row sp"><p id="cnt" class="soft">${a} av ${b} sett gjort</p><button class="ghost" data-do="edit">${edit?"Ferdig med å endre":"Endre økta"}</button></div>
  ${edit?`<div><label for="rn">Navn på økta</label><input id="rn" type="text" maxlength="40" value="${esc(A.n)}"></div>`:""}
  ${A.x.filter(ex).map((id,i)=>{const e=ex(id),q=esc(id),nm=esc(e.n),D=A.sets[id]||[],kg=S.kg[id]||0,N=ns(id),u=esc(unit(id));
- return`<section class="card ${[...Array(N)].every((_,j)=>D[j])?"done":""}" data-card="${q}"><div class="row sp"><div><h3>${nm}</h3><p class="soft">${esc(e.m)}</p>${!edit&&last(id)?`<p class="last">Sist: ${last(id)}</p>`:""}</div>${edit?`<div class="row" style="flex-wrap:nowrap;gap:6px">${i?`<button class="ic" style="background:var(--in)" data-up="${q}" aria-label="Flytt ${nm} opp">${I.up}</button>`:""}<button class="ic" style="background:var(--in)" data-rm="${q}" aria-label="Fjern ${nm}">${I.x}</button></div>`:""}</div>
+ return`<section class="card ${[...Array(N)].every((_,j)=>D[j])?"done":""}" data-card="${q}"><div class="row sp"><div><h3>${nm}</h3><p class="soft">${esc(e.m)}</p>${edit?"":`<p class="chips"><span class="pt">${STAR}</span>${last(id)?`<span class="last">Sist: ${last(id)}</span>`:""}</p>`}</div>${edit?`<div class="row" style="flex-wrap:nowrap;gap:6px">${i?`<button class="ic" style="background:var(--in)" data-up="${q}" aria-label="Flytt ${nm} opp">${I.up}</button>`:""}<button class="ic" style="background:var(--in)" data-rm="${q}" aria-label="Fjern ${nm}">${I.x}</button></div>`:""}</div>
  ${edit?(S.own[id]?`<button class="ghost" data-own="${q}">Tilpass øvelsen</button>`:""):`<div class="sets">${[...Array(N)].map((_,j)=>`<button data-set="${q}" data-i="${j}" aria-pressed="${!!D[j]}" aria-label="${nm}, sett ${j+1}, ${u}">${D[j]?"✓":u}</button>`).join("")}</div>
  ${e.kg?`<div class="row kg sp"><span class="soft">Vekt</span><div><button data-kg="${q}" data-d="-1" aria-label="Mindre vekt, ${nm}">−</button><b>${kg?kgt(kg):"Uten"}</b><button data-kg="${q}" data-d="1" aria-label="Mer vekt, ${nm}">+</button></div></div>`:""}
  ${e.d||e.note?`<details data-ex="${q}" ${open.has(id)?"open":""}><summary>Slik gjør du</summary>${e.d?`<div class="poses">${e.P.map((p,j)=>fig(e,p,e.P.length<2?"Hold stillingen":j?"Slutt":"Start")).join("")}</div><ol>${e.d.map(x=>`<li>${x}</li>`).join("")}</ol><p class="tip">${e.t}</p>`:`<p class="note">${esc(e.note)}</p>`}</details>`:""}`}</section>`}).join("")}
@@ -317,9 +365,10 @@ const DO={undo(){$("#toast").hidden=true;const f=undoFn;undoFn=null;f?.()},close
  delR(){const r=rout(),i=S.rout.indexOf(r),A=S.act;S.rout.splice(i,1);if(A.t)A.rid=null;else S.act=null;edit=false;home=!A.t;up();toast(esc(r.n)+" er slettet","Angre",()=>{S.rout.splice(i,0,r);if(A.t)A.rid=r.id;up()})},
  abort(){const A=S.act;hush();S.act=null;up();scrollTo(0,0);toast("Økta er avbrutt","Angre",()=>{S.act=A;home=false;up()})},
  finish(){const[a,b]=count(),A=S.act;if(!a){toast("Kryss av minst ett sett først");return}hush();
-  const x=A.x.filter(ex),o={id:uid(),k:"s",t:A.t,ms:used(),n:A.n,rid:A.rid,done:a,of:b,x:x.map(i=>({id:i,n:ex(i).n,kg:ex(i).kg&&S.kg[i]||0,s:(A.sets[i]||[]).slice(0,ns(i)).filter(Boolean).length,u:unit(i)}))};
-  const before=score().p;S.log.push(o);const gain=score().p-before;S.act=null;home=false;edit=false;undoFn=()=>{S.log=S.log.filter(q=>q.id!==o.id);S.act=A;home=false;up()};up();scrollTo(0,0);
-  $("#dlg").innerHTML=`<div class="dh"><h2 style="font-size:32px;text-align:center;margin-top:12px">Bra jobba!</h2><p class="soft" style="text-align:center">${esc(o.n)} er lagret i historikken.${gain>0?` <b>+${gain} poeng</b>`:""}</p><div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr));margin:22px 0"><div><b class="num">${hms(o.ms)}</b>trent</div><div><b class="num">${a} av ${b}</b>sett</div></div></div><div class="db stack"><button class="main wide" data-do="close">Ferdig</button><button class="ghost" style="width:100%" data-do="unfin">Angre, jeg er ikke ferdig</button></div>`;$("#dlg").showModal()},
+  const o=entry(),was=score().p;S.log.push(o);const now=score(),gain=now.p-was,up2=level(now.p)>level(was),h=HERO[S.hero]?S.hero:"blitz",f=full(o),bonus=a>=b?2:0;S.act=null;home=false;edit=false;undoFn=()=>{S.log=S.log.filter(q=>q.id!==o.id);S.act=A;home=false;up()};up();scrollTo(0,0);
+  const why=gain<f+bonus&&now.today>=DAG?`Du har fått maks ${DAG} poeng i dag.`:gain?`${f} ${f===1?"øvelse":"øvelser"} = ${f} poeng${bonus?" · hele økta = +2":""}`:"Gjør alle settene i en øvelse for å få poeng neste gang.";
+  clearTimeout(festT);$("#fest").hidden=true;
+  $("#dlg").innerHTML=`${confetti(a>=b?80:40)}<div class="dh win">${hero(h,level(now.p))}<h2>${up2?"Nivå opp!":a>=b?"Helt rå!":"Bra jobba!"}</h2>${up2?`<p><b>Du er nå ${RANK[level(now.p)].n}</b></p>`:""}<p class="plusp">${STAR}+${gain} poeng</p><p class="soft">${why}</p><div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0 6px"><div><b class="num">${hms(o.ms)}</b>trent</div><div><b class="num">${a} av ${b}</b>sett</div></div></div><div class="db stack"><button class="main wide" data-do="close">Ferdig</button><button class="ghost" style="width:100%" data-do="unfin">Angre, jeg er ikke ferdig</button></div>`;$("#dlg").showModal();try{navigator.vibrate?.([150,80,250])}catch{}},
  unfin(){shut();DO.undo()},
  go(){S.run={t:Date.now(),on:Date.now(),ms:0,m:0,seg:[[]]};gpsOn();awake(true);up()},
  pause(){const r=R();r.ms=elapsed(r);r.on=0;gpsOff();awake(false);up()},
@@ -337,7 +386,10 @@ document.addEventListener("click",ev=>{if(ev.target===$("#dlg"))return shut();co
  else if(d.set){const D=A.sets[d.set]||=[],i=+d.i;D[i]=!D[i];const first=!A.t;if(first)A.t=Date.now();A.last=Date.now();save();
   if(first){render();refocus(`[data-set="${CSS.escape(d.set)}"][data-i="${i}"]`)}else{b.setAttribute("aria-pressed",!!D[i]);b.textContent=D[i]?"✓":unit(d.set);b.closest(".card").classList.toggle("done",[...Array(ns(d.set))].every((_,j)=>D[j]))}
   const[a,n]=count();$("#cnt").textContent=`${a} av ${n} sett gjort`;$("#pb").style.width=a/n*100+"%";
-  if(D[i]&&a===n){restEnd=0;toast("Alle settene er gjort!","",null,4000)}else if(D[i]&&S.rest){restEnd=Date.now()+60000;$("#toast").hidden=true}else if(!D[i])hush();bar()}
+  const whole=[...Array(ns(d.set))].every((_,j)=>D[j]);
+  if(D[i]){const t=$(`[data-set="${CSS.escape(d.set)}"][data-i="${i}"]`);t?.classList.add("tick")}
+  if(D[i]&&a===n)fest("Alle øvelsene!","Trykk Fullfør og hent poengene dine",true);else if(D[i]&&whole)fest(cheer(),`${esc(ex(d.set).n)} er ferdig · +1 poeng`);
+  if(D[i]&&a===n){restEnd=0;$("#toast").hidden=true}else if(D[i]&&S.rest){restEnd=Date.now()+60000;$("#toast").hidden=true}else if(!D[i])hush();bar()}
  else if(d.kg){const k=S.kg[d.kg]||0;S.kg[d.kg]=Math.max(0,Math.min(200,k+d.d*(k<10||(k===10&&d.d<0)?1:2.5)));save();b.parentNode.querySelector("b").textContent=S.kg[d.kg]?kgt(S.kg[d.kg]):"Uten"}
  else if(d.tog){setX(A.x.includes(d.tog)?A.x.filter(i=>i!==d.tog):[...A.x,d.tog]);save();const on=A.x.includes(d.tog);b.setAttribute("aria-pressed",on);b.querySelector(".plus").textContent=on?"✓":"+"}
  else if(d.rm){const o=[...A.x];setX(o.filter(i=>i!==d.rm));up();toast(esc(ex(d.rm).n)+" er fjernet","Angre",()=>{if(S.act===A){setX(o);up()}})}
