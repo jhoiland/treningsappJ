@@ -76,6 +76,10 @@ label{font-weight:700;display:block}label+input,label+textarea{margin-top:6px}
 .av h2{font-size:28px;margin-top:8px}.av .pts{font-size:52px;font-weight:800;letter-spacing:-.04em;line-height:1.1;margin-top:6px}.av .pts small{font-size:16px;letter-spacing:0;margin-left:5px}
 .av .bar{height:12px;background:#0006;margin:12px 0 6px}.av .msg{font-size:14px;font-weight:600}
 .av button{background:#ffffff26;color:#fff;margin-top:10px;width:100%}
+.streak{display:flex;gap:10px;align-items:center;background:#0000004d;border-radius:20px;padding:10px 12px;margin-bottom:12px}
+.streak svg{width:52px;height:52px;flex:none}.streak b{display:block;font-size:19px;font-weight:800;line-height:1.2}.streak span{display:block;font-size:14px;font-weight:600;line-height:1.35;margin-top:2px}
+.av .stats{background:#ffffff1f;border-radius:18px;padding:8px 4px;font-size:14px;margin-top:12px}.av .stats b{font-size:24px}
+.av .acts{display:flex;gap:8px}.av .acts button{flex:1;padding-inline:8px}
 .pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pick button{padding:4px 2px 6px;border-radius:18px;background:var(--box);font-size:14px}.pick svg{width:100%;display:block}
 .pick [aria-pressed=true]{background:var(--pri);color:#fff}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -200,11 +204,27 @@ const worth=o=>o.k==="s"?Math.max(1,Math.round(Math.min(1,o.done/15)*4)):Math.mi
 function score(now=Date.now()){let p=0,prev=null,got=0;const d=t=>Math.round(day(t)/864e5),lost=to=>prev===null?0:Math.max(0,to-prev-7)*2;
  for(const o of [...S.log].sort((a,b)=>a.t-b.t)){const n=d(o.t);if(n!==prev){p=Math.max(0,p-lost(n));prev=n;got=0}const add=Math.min(worth(o),5-got);got+=add;p=Math.min(100,p+add)}
  const idle=prev===null?0:d(now)-prev;return{p:Math.max(0,p-lost(d(now))),left:prev===null?null:8-idle}}
+// Ukesstreak: uker på rad der ukesmålet er nådd. Uka du er i, bryter den ikke før den er over.
+function streak(now=Date.now()){const d=t=>Math.round(day(t)/864e5),wk=t=>Math.floor((d(t)+3)/7),goal=S.goal||2,n={};
+ for(const o of S.log)n[wk(o.t)]=(n[wk(o.t)]||0)+1;
+ const cur=wk(now),done=n[cur]||0;let run=done>=goal?1:0;for(let w=cur-1;(n[w]||0)>=goal;w--)run++;
+ let best=0,r=0,prev;for(const w of Object.keys(n).map(Number).filter(w=>n[w]>=goal).sort((a,b)=>a-b)){r=w===prev+1?r+1:1;prev=w;best=Math.max(best,r)}
+ const idle=S.log.length?d(now)-Math.max(...S.log.map(o=>d(o.t))):null;
+ return{goal,done,run,best,idle,mood:idle>7?"sur":run>=4?"bal":done>=goal?"flamme":"ok"}}
+const totals=()=>({days:new Set(S.log.map(o=>day(o.t))).size,ses:S.log.length,ex:S.log.reduce((a,o)=>a+(o.k==="s"?(o.x||[]).filter(e=>e.s!==0).length:0),0)});
+function mood(m){const o="#12142b",line=`fill="none" stroke="${o}" stroke-width="3" stroke-linecap="round"`,eyes=`<circle cx="25" cy="38" r="3.200" fill="${o}"/><circle cx="39" cy="38" r="3.200" fill="${o}"/>`;
+ let g;if(m==="bal"||m==="flamme"){g=`<path d="M33 3C36 16 52 22 52 40C52 53 43 61 32 61C21 61 12 53 12 41C12 32 17 27 20 21C22 27 25 29 27 29C25 18 28 9 33 3Z" fill="#ff6b1a" stroke="${o}" stroke-width="2.500" stroke-linejoin="round"/><path d="M32 27C36 35 45 38 45 47C45 55 39 59 32 59C25 59 19 55 19 47C19 40 27 36 32 27Z" fill="#ffd23f"/>${eyes.replace(/38/g,"43")}<path d="M26 50q6 6 12 0" ${line}/>`;
+  if(m==="bal")g+=`<path d="M6 20l3 6 6 3-6 3-3 6-3-6-6-3 6-3zM56 6l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#ffe680"/>`}
+ else g=`<circle cx="32" cy="34" r="27" fill="${m==="sur"?"#9aa0b8":"#ffd23f"}" stroke="${o}" stroke-width="2.500"/>${eyes}`+(m==="sur"?`<path d="M18 28l12 5M46 28l-12 5M22 51q10-10 20 0" ${line}/>`:`<path d="M24 47q8 5 16 0" ${line}/>`);
+ return`<svg viewBox="0 0 64 64" aria-hidden="true">${g}</svg>`}
+function streakRow(){const t=streak(),left=t.goal-t.done,igjen=`${left} ${left===1?"økt":"økter"} igjen denne uka.`;
+ const msg=t.idle===null?"Fullfør en økt for å starte streaken.":t.mood==="sur"?"Sofaen savner deg ikke så mye som vektene gjør.":t.mood==="bal"?`Du er i fyr og flamme! ${left>0?igjen:""}`:t.mood==="flamme"?"Sterkt! Ukesmålet er i boks.":igjen;
+ return`<div class="streak">${mood(t.mood)}<p><b>${t.run} ${t.run===1?"uke":"uker"} på rad</b><span>${msg}</span><span>${Math.min(t.done,t.goal)} av ${t.goal} denne uka · Rekord: ${t.best}</span></p></div>`}
 const picks=()=>`<div class="pick">${Object.entries(HERO).map(([id,h])=>`<button data-hero="${id}" aria-pressed="${S.hero===id}">${hero(id,2)}${h.n}</button>`).join("")}</div>`;
 function card(){if(!HERO[S.hero])return`<section class="card"><h2>Velg karakteren din</h2><p class="soft" style="margin:4px 0 12px">Den blir sterkere jo mer du trener.</p>${picks()}</section>`;
- const{p,left}=score(),l=level(p),R=RANK[l],N=RANK[l+1],h=HERO[S.hero];
+ const{p,left}=score(),l=level(p),R=RANK[l],N=RANK[l+1],h=HERO[S.hero],T=totals();
  const msg=left===null?"Fullfør en økt for å få de første poengene.":p===0?"Tren en økt for å komme i gang igjen.":left<=0?"Du mister 2 poeng hver dag til du trener.":left<=3?`Tren innen ${left} ${left===1?"dag":"dager"}, ellers mister du poeng.`:N?`${N.p-p} poeng til ${N.n}.`:"Du er på toppen. Hold det gående!";
- return`<section class="av" style="--r1:${R.r[0]};--r2:${R.r[1]}" aria-label="Karakteren din"><div class="top">${hero(S.hero,l,`${h.n}, nivå ${l+1}`)}<div class="info"><span class="tag">Nivå ${l+1} av ${RANK.length}</span><h2>${h.n}</h2><p><b>${R.n}</b></p><p class="pts num">${p}<small>poeng</small></p></div></div><div class="bar" role="progressbar" aria-label="Fram til neste nivå" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${N?Math.round((p-R.p)/(N.p-R.p)*100):100}"><i style="width:${N?(p-R.p)/(N.p-R.p)*100:100}%"></i></div><p class="msg">${msg}</p><button data-do="hero">Bytt karakter</button></section>`}
+ return`<section class="av" style="--r1:${R.r[0]};--r2:${R.r[1]}" aria-label="Karakteren din">${streakRow()}<div class="top">${hero(S.hero,l,`${h.n}, nivå ${l+1}`)}<div class="info"><span class="tag">Nivå ${l+1} av ${RANK.length}</span><h2>${h.n}</h2><p><b>${R.n}</b></p><p class="pts num">${p}<small>poeng</small></p></div></div><div class="bar" role="progressbar" aria-label="Fram til neste nivå" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${N?Math.round((p-R.p)/(N.p-R.p)*100):100}"><i style="width:${N?(p-R.p)/(N.p-R.p)*100:100}%"></i></div><p class="msg">${msg}</p><div class="stats"><div><b class="num">${T.days}</b>${T.days===1?"dag":"dager"} trent</div><div><b class="num">${T.ses}</b>${T.ses===1?"økt":"økter"}</div><div><b class="num">${T.ex}</b>${T.ex===1?"øvelse":"øvelser"}</div></div><div class="acts"><button data-do="goal">Mål: ${S.goal||2} i uka</button><button data-do="hero">Bytt karakter</button></div></section>`}
 const rout=()=>S.rout.find(r=>r.id===S.act?.rid);
 const lastIds=o=>(o.x||[]).map(e=>e.id||Object.keys(EX).find(i=>EX[i].n===e.n)||Object.keys(S.own).find(i=>S.own[i].n===e.n)).filter(i=>i&&ex(i));
 function styrke(){if(S.act&&!home)return okt();
@@ -286,7 +306,7 @@ function render(){$("#top").className="";document.querySelectorAll("nav button")
 const up=()=>{save();render()},refocus=s=>document.querySelector(s)?.focus({preventScroll:true}),shut=()=>$("#dlg").open&&$("#dlg").close();
 const leave=()=>{const A=S.act,r=rout();if(A&&!A.t){if(r&&!r.x.length)S.rout=S.rout.filter(q=>q!==r);S.act=null}edit=false;home=true};
 const DO={undo(){$("#toast").hidden=true;const f=undoFn;undoFn=null;f?.()},close:shut,
- skip(){restEnd=0;bar()},hero(){$("#dlg").innerHTML=`<div class="dh"><div class="row sp"><h2>Velg karakter</h2><button class="main" data-do="close">Ferdig</button></div></div><div class="db">${picks()}</div>`;$("#dlg").showModal()},back(){leave();up();scrollTo(0,0)},resumeS(){home=false;render();scrollTo(0,0)},
+ skip(){restEnd=0;bar()},goal(){S.goal=(S.goal||2)%4+1;if(S.goal<2)S.goal=2;up();refocus('[data-do="goal"]')},hero(){$("#dlg").innerHTML=`<div class="dh"><div class="row sp"><h2>Velg karakter</h2><button class="main" data-do="close">Ferdig</button></div></div><div class="db">${picks()}</div>`;$("#dlg").showModal()},back(){leave();up();scrollTo(0,0)},resumeS(){home=false;render();scrollTo(0,0)},
  newR(){if(busy())return;const r={id:"r"+uid(),n:"Min økt",x:[]};S.rout.push(r);begin(r.id,r.n,[]);edit=true;render();picker()},
  std(){for(const p of PRO)if(!S.rout.some(r=>r.id===p.id))S.rout.push({...p,x:[...p.x]});up()},
  startS(){S.act.t=S.act.last=Date.now();up();scrollTo(0,0)},
