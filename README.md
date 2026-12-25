@@ -4,6 +4,7 @@ En enkel treningsapp på norsk for styrketrening og jogging.
 
 - Kryss av sett, lag egne øvelser og økter, og gjenta tidligere økter.
 - Tegninger og korte forklaringer til øvelsene.
+- Kryss av for håndballtrening. Den gir poeng og teller på ukesmålet.
 - Tid, GPS-distanse og anslåtte kalorier når du jogger.
 - Velg en av seks figurer som blir sterkere jo mer du trener. En hel uke uten trening flytter deg ned ett nivå.
 - Ekstra styrkeøkt utover ukesmålet gir 3 bonuspoeng.
