@@ -79,7 +79,7 @@ label{font-weight:700;display:block}label+input,label+textarea{margin-top:6px}
 .streak{display:flex;gap:10px;align-items:center;background:#0000004d;border-radius:20px;padding:10px 12px;margin-bottom:12px}
 .streak svg{width:52px;height:52px;flex:none}.streak b{display:block;font-size:19px;font-weight:800;line-height:1.2}.streak span{display:block;font-size:14px;font-weight:600;line-height:1.35;margin-top:2px}
 .av .stats{background:#ffffff1f;border-radius:18px;padding:8px 4px;font-size:14px;margin-top:12px}.av .stats b{font-size:24px}
-.av .acts{display:flex;gap:8px}.av .acts button{flex:1;padding-inline:8px}
+.av .goal{font-size:14px;line-height:1.4;margin-top:10px}.av .goal b{display:block;font-size:17px}.av .acts{display:flex;gap:8px}.av .acts button{flex:1;padding-inline:8px}
 .pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pick button{padding:4px 2px 6px;border-radius:18px;background:var(--box);font-size:14px}.pick svg{width:100%;display:block}
 .pick [aria-pressed=true]{background:var(--pri);color:#fff}
 .star{width:18px;height:18px;fill:#ffd23f;stroke:#12142b;stroke-width:1.5;stroke-linejoin:round;vertical-align:-3px;margin-right:4px;flex:none}
@@ -239,16 +239,23 @@ function hero(id,l,label){const h=HERO[id],o="#12142b",m=l,sw=(h.g?17:20)+m*3.6,
  if(id==="flamme")out+=shape("M56 44Q52 18 80 18Q108 18 104 44Q96 28 72 32Q68 40 56 44Z",h.hair)+dot(71,27,7,"#ffcc33")+dot(89,27,7,"#ffcc33")+`<path d="M78 27h4" stroke="${o}" stroke-width="3"/>`;
  if(l>=4)out+=shape("M65 15L62 -1L72 7L80 -5L88 7L98 -1L95 15Z","#ffd84d");
  return`<svg viewBox="0 -8 160 192" ${label?`role="img" aria-label="${label}"`:'aria-hidden="true"'}>${back}${out}</svg>`}
-// Poeng 0–100: 1 for hver ferdige øvelse, 2 i bonus for hele økta, 2 for en joggetur. Høyst 7 per dag.
-const DAG=7,full=o=>{const x=o.x||[];if(x[0]?.N)return x.filter(e=>e.s>=e.N).length;return o.done>=o.of?x.length||Math.floor(o.done/3):Math.min(x.length||99,Math.floor(o.done/3))};
+// Poeng 0–100: 1 for hver ferdige øvelse, 2 for hele økta, 2 for en joggetur, høyst 7 per dag.
+// Ekstra styrkeøkt utover ukesmålet gir 3 i bonus. En hel uke uten trening flytter deg ned ett nivå.
+const DAG=7,EKSTRA=3,full=o=>{const x=o.x||[];if(x[0]?.N)return x.filter(e=>e.s>=e.N).length;return o.done>=o.of?x.length||Math.floor(o.done/3):Math.min(x.length||99,Math.floor(o.done/3))};
 const worth=o=>o.k==="s"?full(o)+(o.of&&o.done>=o.of?2:0):o.ms>=3e5||o.km>=.5?2:0;
-function score(now=Date.now(),log=S.log){let p=0,prev=null,got=0,today=0;const d=t=>Math.round(day(t)/864e5),lost=to=>prev===null?0:Math.max(0,to-prev-7)*2;
- for(const o of [...log].sort((a,b)=>a.t-b.t)){const n=d(o.t);if(n!==prev){p=Math.max(0,p-lost(n));prev=n;got=0}const add=Math.min(worth(o),DAG-got);got+=add;p=Math.min(100,p+add)}
- if(prev===d(now))today=got;const idle=prev===null?0:d(now)-prev;return{p:Math.max(0,p-lost(d(now))),left:prev===null?null:8-idle,today}}
+const dnr=t=>Math.round(day(t)/864e5),wnr=t=>Math.floor((dnr(t)+3)/7);
+const down=(p,weeks)=>{for(let i=0;i<weeks&&p>0;i++){const l=level(p);p=l?RANK[l].p-1:Math.max(0,p-5)}return p};
+function score(now=Date.now(),log=S.log){let p=0,week=null,date=null,got=0,n=0,extra=0,extraDay=null;const goal=S.goal||2,bonus=new Set();
+ for(const o of [...log].sort((a,b)=>a.t-b.t)){if(!worth(o))continue;const w=wnr(o.t),d=dnr(o.t);
+  if(w!==week){if(week!==null)p=down(p,w-week-1);week=w;n=0;extra=0}if(d!==date){date=d;got=0}n++;
+  const add=Math.min(worth(o),DAG-got);got+=add;p=Math.min(100,p+add);
+  if(o.k==="s"&&n>goal&&full(o)>=3&&extra<2&&extraDay!==d){extra++;extraDay=d;bonus.add(o.id);p=Math.min(100,p+EKSTRA)}}
+ const cur=wnr(now),missed=week===null?0:Math.max(0,cur-week-1);
+ return{p:down(p,missed),today:date===dnr(now)?got:0,started:week!==null,thisWeek:week===cur,missed,bonus}}
 // Økta slik den blir lagret, og poengene den gir
 const entry=()=>{const A=S.act,[a,b]=count(),x=A.x.filter(ex);return{id:uid(),k:"s",t:A.t||Date.now(),ms:used(),n:A.n,rid:A.rid,done:a,of:b,x:x.map(i=>({id:i,n:ex(i).n,kg:ex(i).kg&&S.kg[i]||0,s:(A.sets[i]||[]).slice(0,ns(i)).filter(Boolean).length,N:ns(i),u:unit(i)}))}};
 const STAR='<svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.500 7 .800-5.200 4.800 1.400 7-6.200-3.600-6.200 3.600 1.400-7L2 9.300l7-.800z"/></svg>';
-const rules=`<ul class="rules"><li><b>1 sett</b> fyller opp øvelsen</li><li><b>Ferdig øvelse</b> (alle settene) gir <b>1 poeng</b></li><li><b>Hele økta ferdig</b> gir <b>2 bonuspoeng</b></li><li><b>Joggetur</b> på minst 5 minutter gir <b>2 poeng</b></li><li>Høyst ${DAG} poeng per dag, for kroppen trenger hvile</li></ul>`;
+const rules=`<ul class="rules"><li><b>1 sett</b> fyller opp øvelsen</li><li><b>Ferdig øvelse</b> (alle settene) gir <b>1 poeng</b></li><li><b>Hele økta ferdig</b> gir <b>2 poeng ekstra</b></li><li><b>Joggetur</b> på minst 5 minutter gir <b>2 poeng</b></li><li>Høyst ${DAG} poeng per dag, for kroppen trenger hvile</li><li><b>Bonus:</b> styrketrener du mer enn ukesmålet, får du <b>${EKSTRA} bonuspoeng</b> (minst 3 ferdige øvelser, høyst 2 ganger i uka)</li><li><b>En hel uke uten trening</b> (mandag–søndag) flytter deg <b>ned ett nivå</b></li></ul>`;
 // Feiring
 let festT;
 const confetti=n=>`<div class="confetti" aria-hidden="true">${Array.from({length:n},(_,i)=>`<i style="left:${Math.random()*100}%;animation-delay:${(Math.random()*.5).toFixed(2)}s;background:${["#ffd23f","#ff4d8d","#35e0ff","#7dff9b","#ff7a1a"][i%5]}"></i>`).join("")}</div>`;
@@ -257,8 +264,8 @@ function fest(title,text,big){clearTimeout(festT);const h=HERO[S.hero]?S.hero:"b
  try{navigator.vibrate?.(big?[120,60,200]:100)}catch{}festT=setTimeout(()=>{e.hidden=true},big?3000:2000)}
 const cheer=()=>["Supert!","Rått!","Kjempebra!","Sterkt jobbet!","Du klarte det!"][Math.random()*5|0];
 // Ukesstreak: uker på rad der ukesmålet er nådd. Uka du er i, bryter den ikke før den er over.
-function streak(now=Date.now()){const d=t=>Math.round(day(t)/864e5),wk=t=>Math.floor((d(t)+3)/7),goal=S.goal||2,n={};
- for(const o of S.log)n[wk(o.t)]=(n[wk(o.t)]||0)+1;
+function streak(now=Date.now()){const d=dnr,wk=wnr,goal=S.goal||2,n={};
+ for(const o of S.log)if(worth(o))n[wk(o.t)]=(n[wk(o.t)]||0)+1;
  const cur=wk(now),done=n[cur]||0;let run=done>=goal?1:0;for(let w=cur-1;(n[w]||0)>=goal;w--)run++;
  let best=0,r=0,prev;for(const w of Object.keys(n).map(Number).filter(w=>n[w]>=goal).sort((a,b)=>a-b)){r=w===prev+1?r+1:1;prev=w;best=Math.max(best,r)}
  const idle=S.log.length?d(now)-Math.max(...S.log.map(o=>d(o.t))):null;
@@ -269,18 +276,18 @@ function mood(m){const o="#12142b",line=`fill="none" stroke="${o}" stroke-width=
   if(m==="bal")g+=`<path d="M6 20l3 6 6 3-6 3-3 6-3-6-6-3 6-3zM56 6l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#ffe680"/>`}
  else g=`<circle cx="32" cy="34" r="27" fill="${m==="sur"?"#9aa0b8":"#ffd23f"}" stroke="${o}" stroke-width="2.500"/>${eyes}`+(m==="sur"?`<path d="M18 28l12 5M46 28l-12 5M22 51q10-10 20 0" ${line}/>`:`<path d="M24 47q8 5 16 0" ${line}/>`);
  return`<svg viewBox="0 0 64 64" aria-hidden="true">${g}</svg>`}
-function streakRow(){const t=streak(),left=t.goal-t.done,igjen=`${left} ${left===1?"økt":"økter"} igjen denne uka.`;
+function streakRow(){const t=streak(),left=t.goal-t.done,igjen=`${left} ${left===1?"trening":"treninger"} igjen denne uka.`,title=t.run===0?"Ny streak venter":t.run===1?"Du har fullført første uke!":`${t.run} uker på rad`;
  const msg=t.idle===null?"Fullfør en økt for å starte streaken.":t.mood==="sur"?"Vektene savner deg! En liten økt får deg i gang igjen.":t.mood==="bal"?`Du er i fyr og flamme! ${left>0?igjen:""}`:t.mood==="flamme"?"Sterkt! Ukesmålet er i boks.":igjen;
- return`<div class="streak">${mood(t.mood)}<p><b>${t.run} ${t.run===1?"uke":"uker"} på rad</b><span>${msg}</span><span>${Math.min(t.done,t.goal)} av ${t.goal} denne uka · Rekord: ${t.best}</span></p></div>`}
+ return`<div class="streak">${mood(t.mood)}<p><b>${title}</b><span>${msg}</span><span>Denne uka: ${t.done>t.goal?`${t.done} treninger (målet var ${t.goal})`:`${t.done} av ${t.goal} treninger`} · Rekord: ${t.best} ${t.best===1?"uke":"uker"}</span></p></div>`}
 const picks=()=>`<div class="pick">${Object.entries(HERO).map(([id,h])=>`<button data-hero="${id}" aria-pressed="${S.hero===id}">${hero(id,2)}${h.n}</button>`).join("")}</div>`;
 function card(){if(!HERO[S.hero])return`<section class="card"><h2>Velg karakteren din</h2><p class="soft" style="margin:4px 0 12px">Den blir sterkere jo mer du trener.</p>${picks()}</section>`;
- const{p,left}=score(),l=level(p),R=RANK[l],N=RANK[l+1],h=HERO[S.hero],T=totals();
- const msg=left===null?"Fullfør en økt for å få de første poengene.":p===0?"Tren en økt for å komme i gang igjen.":left<=0?"Du mister 2 poeng hver dag til du trener.":left<=3?`Tren innen ${left} ${left===1?"dag":"dager"}, ellers mister du poeng.`:N?`${N.p-p} poeng til ${N.n}. Da får ${h.n} ${N.g}!`:"Du er på toppen. Hold det gående!";
- return`<section class="av" style="--r1:${R.r[0]};--r2:${R.r[1]}" aria-label="Karakteren din">${streakRow()}<div class="top">${hero(S.hero,l,`${h.n}, nivå ${l+1}`)}<div class="info"><span class="tag">Nivå ${l+1} av ${RANK.length}</span><h2>${h.n}</h2><p><b>${R.n}</b></p><p class="pts num">${p}<small>poeng</small></p></div></div><p class="motto">${R.t}</p><div class="bar" role="progressbar" aria-label="Fram til neste nivå" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${N?Math.round((p-R.p)/(N.p-R.p)*100):100}"><i style="width:${N?(p-R.p)/(N.p-R.p)*100:100}%"></i></div><p class="msg">${msg}</p><div class="stats"><div><b class="num">${T.days}</b>${T.days===1?"dag":"dager"} trent</div><div><b class="num">${T.ses}</b>${T.ses===1?"økt":"økter"}</div><div><b class="num">${T.ex}</b>${T.ex===1?"øvelse":"øvelser"}</div></div><details><summary>Slik får du poeng</summary>${rules}<p><b>Nivåene</b></p><ul class="rules">${RANK.map((r,i)=>`<li${i===l?' style="font-weight:800"':""}>${r.n}: fra ${r.p} poeng${i===l?" (du er her)":""}</li>`).join("")}</ul></details><div class="acts"><button data-do="goal">Mål: ${S.goal||2} i uka</button><button data-do="hero">Bytt karakter</button></div></section>`}
+ const{p,started,thisWeek,missed}=score(),l=level(p),R=RANK[l],N=RANK[l+1],h=HERO[S.hero],T=totals();
+ const msg=!started?"Fullfør en øvelse og trykk Fullfør for å få de første poengene.":!thisWeek&&missed?"Du gikk ned fordi det gikk en hel uke uten trening. En økt får deg i gang igjen!":!thisWeek&&p>0?"Tren minst én gang før søndag er over, ellers går du ned et nivå.":N?`${N.p-p} poeng til ${N.n}. Da får ${h.n} ${N.g}!`:"Du er på toppen. Hold det gående!";
+ return`<section class="av" style="--r1:${R.r[0]};--r2:${R.r[1]}" aria-label="Karakteren din">${streakRow()}<div class="top">${hero(S.hero,l,`${h.n}, nivå ${l+1}`)}<div class="info"><span class="tag">Nivå ${l+1} av ${RANK.length}</span><h2>${h.n}</h2><p><b>${R.n}</b></p><p class="pts num">${p}<small>poeng</small></p></div></div><p class="motto">${R.t}</p><div class="bar" role="progressbar" aria-label="Fram til neste nivå" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${N?Math.round((p-R.p)/(N.p-R.p)*100):100}"><i style="width:${N?(p-R.p)/(N.p-R.p)*100:100}%"></i></div><p class="msg">${msg}</p><div class="stats"><div><b class="num">${T.days}</b>${T.days===1?"dag":"dager"} trent</div><div><b class="num">${T.ses}</b>${T.ses===1?"økt":"økter"}</div><div><b class="num">${T.ex}</b>${T.ex===1?"øvelse":"øvelser"}</div></div><details><summary>Slik får du poeng</summary>${rules}<p><b>Nivåene</b></p><ul class="rules">${RANK.map((r,i)=>`<li${i===l?' style="font-weight:800"':""}>${r.n}: fra ${r.p} poeng${i===l?" (du er her)":""}</li>`).join("")}</ul></details><p class="goal"><b>Ukesmål: ${S.goal||2} treninger</b>1 trening = en styrkeøkt med minst 1 ferdig øvelse, eller en joggetur på minst 5 minutter.</p><div class="acts"><button data-do="goal">Bytt ukesmål</button><button data-do="hero">Bytt karakter</button></div></section>`}
 // Ukesmålet er nådd: det er lov å trene mer, men vi spør først
 let next=null;
 function more(go){const t=streak();if(t.done<t.goal)return go();next=go;const full=score().today>=DAG;
- $("#dlg").innerHTML=`<div class="dh win">${mood("flamme")}<h2>Wow, for en uke!</h2><p><b>Du har vært veldig flink og allerede trent ${t.done} ${t.done===1?"gang":"ganger"}. Vil du trene enda mer?</b></p><p class="soft">${full?"Du har fått alle poengene for i dag. ":""}Husk at hvile også gjør deg sterkere.</p></div><div class="db stack"><button class="main wide" data-do="yes">Ja, jeg har lyst!</button><button class="wide" data-do="close">Nei, jeg hviler nå</button></div>`;$("#dlg").showModal()}
+ $("#dlg").innerHTML=`<div class="dh win">${mood("flamme")}<h2>Wow, for en uke!</h2><p><b>Du har vært veldig flink og allerede trent ${t.done} ${t.done===1?"gang":"ganger"}. Vil du trene enda mer?</b></p><p><b>En ekstra styrkeøkt gir ${EKSTRA} bonuspoeng!</b></p><p class="soft">${full?"Du har fått alle de vanlige poengene for i dag. ":""}Husk at hvile også gjør deg sterkere.</p></div><div class="db stack"><button class="main wide" data-do="yes">Ja, jeg har lyst!</button><button class="wide" data-do="close">Nei, jeg hviler nå</button></div>`;$("#dlg").showModal()}
 const rout=()=>S.rout.find(r=>r.id===S.act?.rid);
 const lastIds=o=>(o.x||[]).map(e=>e.id||Object.keys(EX).find(i=>EX[i].n===e.n)||Object.keys(S.own).find(i=>S.own[i].n===e.n)).filter(i=>i&&ex(i));
 function styrke(){if(S.act&&!home)return okt();
@@ -375,7 +382,7 @@ const DO={undo(){$("#toast").hidden=true;const f=undoFn;undoFn=null;f?.()},close
  abort(){const A=S.act;hush();S.act=null;up();scrollTo(0,0);toast("Økta er avbrutt","Angre",()=>{S.act=A;home=false;up()})},
  finish(){const[a,b]=count(),A=S.act;if(!a){toast("Kryss av minst ett sett først");return}hush();
   const o=entry(),was=score().p;S.log.push(o);const now=score(),gain=now.p-was,up2=level(now.p)>level(was),h=HERO[S.hero]?S.hero:"blitz",f=full(o),bonus=a>=b?2:0;S.act=null;home=false;edit=false;undoFn=()=>{S.log=S.log.filter(q=>q.id!==o.id);S.act=A;home=false;up()};up();scrollTo(0,0);
-  const why=gain<f+bonus&&now.today>=DAG?`Du har fått maks ${DAG} poeng i dag.`:gain?`${f} ${f===1?"øvelse":"øvelser"} = ${f} poeng${bonus?" · hele økta = +2":""}`:"Gjør alle settene i en øvelse for å få poeng neste gang.";
+  const extra=now.bonus.has(o.id)?EKSTRA:0,why=(gain-extra<f+bonus&&now.today>=DAG?`Du har fått maks ${DAG} vanlige poeng i dag.`:gain?`${f} ${f===1?"øvelse":"øvelser"} = ${f} poeng${bonus?" · hele økta = +2":""}`:"")+(extra?` · ekstra styrke = +${extra}`:"")||"Gjør alle settene i en øvelse for å få poeng neste gang.";
   clearTimeout(festT);$("#fest").hidden=true;
   $("#dlg").innerHTML=`${confetti(a>=b?80:40)}<div class="dh win">${hero(h,level(now.p))}<h2>${up2?"Nivå opp!":a>=b?"Helt rå!":"Bra jobba!"}</h2>${up2?`<p><b>Du er nå ${RANK[level(now.p)].n}</b></p><p>${RANK[level(now.p)].t}</p>`:""}<p class="plusp">${STAR}+${gain} poeng</p><p class="soft">${why}</p><div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0 6px"><div><b class="num">${hms(o.ms)}</b>trent</div><div><b class="num">${a} av ${b}</b>sett</div></div></div><div class="db stack"><button class="main wide" data-do="close">Ferdig</button><button class="ghost" style="width:100%" data-do="unfin">Angre, jeg er ikke ferdig</button></div>`;$("#dlg").showModal();try{navigator.vibrate?.([150,80,250])}catch{}},
  unfin(){shut();DO.undo()},
