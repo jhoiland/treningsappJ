@@ -5,7 +5,8 @@ En enkel treningsapp på norsk for styrketrening og jogging.
 - Kryss av sett, lag egne øvelser og økter, og gjenta tidligere økter.
 - Tegninger og korte forklaringer til øvelsene.
 - Tid, GPS-distanse og anslåtte kalorier når du jogger.
-- Velg en av seks figurer som blir sterkere jo mer du trener. Poengene synker etter en uke uten trening.
+- Velg en av seks figurer som blir sterkere jo mer du trener. En hel uke uten trening flytter deg ned ett nivå.
+- Ekstra styrkeøkt utover ukesmålet gir 3 bonuspoeng.
 - 1 poeng per ferdige øvelse, 2 i bonus for hele økta og 2 for en joggetur på minst 5 minutter (høyst 7 per dag).
 - Feiring når en øvelse og en hel økt er ferdig.
 - Ukesstreak: uker på rad der du har nådd ukesmålet (2, 3 eller 4 økter).
