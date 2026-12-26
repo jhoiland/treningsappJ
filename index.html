@@ -68,7 +68,6 @@ input[type=text],textarea{width:100%;min-height:52px;border-radius:16px;border:2
 label{font-weight:700;display:block}label+input,label+textarea{margin-top:6px}
 .big{font-size:clamp(76px,23vw,124px);font-weight:800;letter-spacing:-.04em;text-align:center;line-height:1}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;font-size:15px;margin-top:14px}.stats b{display:block;font-size:28px;font-weight:800;line-height:1.2}
-#trace{width:100%;height:230px;display:block;background:var(--box);border-radius:24px;color:var(--acc)}
 /* Karakteren */
 .av{color:#fff;border-radius:28px;padding:16px;overflow:hidden;background:linear-gradient(150deg,var(--r1),var(--r2))}
 .av .top{display:flex;gap:12px;align-items:flex-end}.av .top>svg{width:46%;max-width:190px;flex:none;display:block;margin-bottom:-4px}
@@ -90,7 +89,16 @@ label{font-weight:700;display:block}label+input,label+textarea{margin-top:6px}
 .pop{background:var(--bg);color:var(--ink);border-radius:28px;padding:20px 26px;width:min(86vw,340px);text-align:center;box-shadow:0 18px 50px #0007;border:4px solid #ffd23f;animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
 .pop b{display:block;font-size:30px;font-weight:800;line-height:1.15}.pop span{display:block;margin-top:4px;font-weight:700}.pop>.star{width:76px;height:76px;margin:0 0 6px}.pop>svg:not(.star){width:170px;display:block;margin:auto}
 .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden}.confetti i{position:absolute;top:-20px;width:9px;height:15px;border-radius:2px;animation:fall 1.8s ease-in forwards}
-.win{text-align:center;overflow-y:auto}.hb{text-align:center}.hb .plusp{margin:0}.hbtn{min-height:110px;font-size:22px}.hbtn small{display:block;font-size:15px;margin-top:4px}.win>svg{width:150px}.win>svg[viewBox="0 0 64 64"]{width:96px}.win h2{font-size:34px}.plusp{font-size:38px;font-weight:800;margin-top:6px}.plusp .star{width:34px;height:34px;vertical-align:-4px}
+.win{text-align:center;overflow-y:auto}.hb{text-align:center}.hb .plusp{margin:0}.hbtn{min-height:110px;font-size:22px}.hbtn small{display:block;font-size:15px;margin-top:4px}.trip .tx{font-size:21px;font-weight:800;line-height:1.25;text-align:center}.trip{text-align:center}
+.road{position:relative;height:14px;border-radius:9px;background:var(--line);margin:34px 14px 8px}.road i{position:absolute;inset:0 auto 0 0;background:#ff6b3d;border-radius:9px}
+.road span{position:absolute;bottom:2px;transform:translateX(-50%);width:34px;height:34px;border-radius:50%;background:#ff6b3d;display:grid;place-items:center}.road svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.ends{display:flex;justify-content:space-between;gap:10px;font-size:14px;font-weight:700}
+.pt.done{background:#ffd23f;color:#12142b}.pt.done::after{content:none}
+.wxr{display:flex;align-items:center;gap:14px}.wxr svg{width:84px;height:84px;flex:none}.temp{font-size:44px;font-weight:800;line-height:1.1}
+.link{background:none;border:0;padding:0;min-height:0;color:var(--link);text-decoration:underline;font-size:inherit}.soft a{color:var(--link)}
+.dist{display:flex;align-items:center;justify-content:center;gap:16px;margin:10px 0}.dist button{width:64px;height:64px;border-radius:50%;padding:0;font-size:32px;background:var(--in);flex:none}.dist b{font-size:52px;font-weight:800;min-width:150px;line-height:1.1}.dist small{font-size:18px;margin-left:4px}
+.card .chips button{background:var(--in);padding:6px 14px}.wide small{display:block;font-size:14px;font-weight:700}
+.win>svg{width:150px}.win>svg[viewBox="0 0 64 64"]{width:96px}.win h2{font-size:34px}.plusp{font-size:38px;font-weight:800;margin-top:6px}.plusp .star{width:34px;height:34px;vertical-align:-4px}
 .tick{animation:pop .4s cubic-bezier(.2,2,.4,1)}
 @keyframes pop{from{transform:scale(.6)}}@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
 @media(prefers-reduced-motion:reduce){.confetti{display:none}.pop,.tick{animation:none}}
@@ -165,7 +173,7 @@ function load(o){const s={...fresh(),...o};
   const q=o.ses?.[o.pro],r=s.rout.find(r=>r.id===o.pro);if(r&&q&&Object.values(q).some(a=>a.some(Boolean)))s.act={rid:r.id,n:r.n,x:[...r.x],sets:q,t:Date.now(),last:Date.now()}}
  if(!o.moro&&!s.rout.some(r=>r.id==="moro"))s.rout.push({...PRO[3],x:[...PRO[3].x]});
  delete s.lists;delete s.ses;delete s.pro;delete s.start;return s}
-let S=fresh(),edit=false,open=new Set(),undoFn=null,toastT,restEnd=0,watch=null,lock=null,gps="",saveOK=true,home=false,form=null;
+let S=fresh(),edit=false,open=new Set(),undoFn=null,toastT,restEnd=0,saveOK=true,home=false,form=null;
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.v===1)S=load(o)}catch{}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));saveOK=true}catch{saveOK=false}};
 const no=(x,d=1)=>x.toLocaleString("nb-NO",{minimumFractionDigits:d,maximumFractionDigits:d}),kgt=k=>no(k,k%1?1:0)+" kg";
@@ -329,41 +337,49 @@ const begin=(rid,n,x)=>{S.act={rid,n,x:[...x],sets:{},t:0,last:0};home=false;edi
 const busy=()=>{if(S.act?.t){toast("Du har allerede en økt i gang","Gå til økta",()=>{home=false;S.tab="styrke";up()});return true}};
 // Jogging
 const R=()=>S.run,elapsed=r=>r.ms+(r.on?Date.now()-r.on:0);
-const meters=(a,b)=>{const q=Math.PI/180,x=(b[1]-a[1])*q*Math.cos((a[0]+b[0])/2*q),y=(b[0]-a[0])*q;return Math.hypot(x,y)*6371000};
-// Løping: ca. 1 kcal per kg per km. Rolig gange: ca. 0,75. Uten distanse: 7 MET.
-function kcal(km,ms){if(!S.weight||ms<1000)return null;const h=ms/36e5;return Math.round(km>0?S.weight*km*(km/h<6.5?.75:1):S.weight*h*7)}
-const pace=(km,ms)=>km>=.05?hms(ms/km).replace(/^0/,""):"–";
-function point(pos){const r=R();if(!r||!r.on)return;const c=pos.coords;
- if(c.accuracy>35){gps="Venter på bedre GPS-signal …";return tick()}
- gps="GPS er på";const p=[+c.latitude.toFixed(6),+c.longitude.toFixed(6),pos.timestamp],g=r.seg[r.seg.length-1],l=g[g.length-1];
- if(!l){g.push(p)}else{const d=meters(l,p),s=(p[2]-l[2])/1000;
-  if(s<=0||d<Math.max(4,Math.min(c.accuracy*.4,10)))return tick();
-  if(d/s>9){r.bad=(r.bad||0)+1;if(r.bad>3){r.seg.push([p]);r.bad=0}return tick()}
-  r.bad=0;r.m+=d;g.push(p)}
- save();tick();draw()}
-function gpsOn(){if(!navigator.geolocation){gps="Denne nettleseren har ikke GPS. Skriv inn distansen etterpå.";return}
- if(watch!==null)return;gps="Leter etter GPS …";
- watch=navigator.geolocation.watchPosition(point,e=>{if(e.code===1){gps="Får ikke bruke posisjon her. Tida går likevel, og du kan skrive inn distansen etterpå.";gpsOff()}else gps="Finner ikke GPS akkurat nå. Tida går.";tick()},{enableHighAccuracy:true,maximumAge:0,timeout:20000})}
-function gpsOff(){if(watch!==null)navigator.geolocation.clearWatch(watch);watch=null}
-async function awake(on){try{if(on&&!lock){lock=await navigator.wakeLock.request("screen");lock.addEventListener("release",()=>lock=null);if(!R()?.on)lock?.release()}else if(!on&&lock)await lock.release()}catch{}}
-function jogg(){const r=R(),h=!r?"Klar for en joggetur?":r.end?"Bra løpt!":r.on?"Du er i gang":"Pause";
- const st=`<div class="stats"><div><b class="num" id="d">0,00</b>km</div><div><b class="num" id="pc">–</b>min per km</div><div><b class="num" id="kc">–</b>kcal, ca.</div></div>`;
- $("#head").innerHTML=`<h1 style="text-align:center;font-size:24px;margin-bottom:12px">${h}</h1><div class="big num" ${r?.end?"":'id="clk"'}>${hms(r?.ms||0)}</div>${r?.end?"":st}`;
- if(r?.end){const km=r.km??+(r.m/1000).toFixed(2);
-  $("#view").innerHTML=`<div class="stack"><canvas id="trace" role="img" aria-label="Tegning av ruta" ${r.m?"":"hidden"}></canvas><div><label for="km">Distanse (km)</label><input id="km" type="text" inputmode="decimal" value="${km?String(km).replace(".",","):""}"></div><p id="sum" class="soft"></p><button class="main wide" data-do="keep">Lagre turen</button><button class="ghost" data-do="drop">Slett turen</button></div>`;sum();draw();return}
- $("#view").innerHTML=`<div class="stack">${!r?`<button class="main wide" data-do="go">Start</button>`:`<div class="row sp"><button class="main wide" data-do="${r.on?"pause":"resume"}">${r.on?"Pause":"Fortsett"}</button><button class="wide" data-do="stop">Stopp</button></div>`}
- <p id="gps" class="soft" role="status"></p><canvas id="trace" role="img" aria-label="Tegning av ruta" ${r?"":"hidden"}></canvas>
- <section class="card"><label for="wt">Kroppsvekt i kg (valgfritt)</label><input id="wt" type="text" inputmode="decimal" value="${S.weight?String(S.weight).replace(".",","):""}"><p class="soft" style="margin-top:8px">Brukes bare til å anslå kalorier. Tallet er et grovt anslag.</p></section>
- <p class="soft">La skjermen være på og appen åpen under turen. Låser du telefonen, går tida videre, men GPS-en kan stoppe.</p></div>`;tick();draw()}
-function sum(){const r=R(),km=dec($("#km").value)||0,k=kcal(km,r.ms);$("#sum").textContent=[km?pace(km,r.ms)+" min per km":"Uten distanse",k?"ca. "+k+" kcal":""].filter(Boolean).join(" · ")}
+const pace=(km,ms)=>ms>=6e4&&km>=.05?hms(ms/km).replace(/^0/,""):"";
+const jogs=()=>S.log.filter(o=>o.k==="j"&&o.km>0).sort((a,b)=>a.t-b.t),sumKm=l=>Math.round(l.reduce((a,o)=>a+o.km,0)*10)/10,kmt=k=>no(k,k%1?1:0)+" km";
+// Reisen: omtrentlig avstand i luftlinje fra Oslo
+const REISE=[[10,"din første mil"],[35,"Drammen"],[100,"Hamar"],[250,"Gøteborg"],[390,"Trondheim"],[480,"København"],[840,"Berlin"],[1150,"London"],[2000,"Italia"],[3600,"Egypt"],[5900,"New York"],[8400,"Tokyo"],[16000,"Sydney"],[40000,"jorda rundt"]];
+const where=km=>{let i=REISE.findIndex(r=>km<r[0]);if(i<0)i=REISE.length-1;const[d,n]=REISE[i],passed=REISE.filter(r=>km>=r[0]),part=Math.min(1,km/d),sted=i?n:"din første mil";
+ const text=!km?"Første stopp: din første mil. Ut og løp!":part>=1?"Du har løpt jorda rundt. Utrolig!":i===0?`${kmt(Math.round((d-km)*10)/10)} igjen til din første mil!`:part>=.85?`Nå er du nesten framme i ${n}!`:part>=.6?`Du er godt over halvveis til ${sted}!`:part>=.45?`Nå har du løpt halvveis til ${sted}!`:part>=.22?`Nå har du løpt en fjerdedel av veien til ${sted}!`:`Nå er du på vei mot ${sted}!`;
+ return{d,n,part,passed,text,left:Math.max(0,Math.round((d-km)*10)/10)}};
+function trip(km){const w=where(km),goal=w.n==="jorda rundt"?"Jorda rundt":w.n==="din første mil"?"1 mil":w.n;
+ return`<div class="trip"><p class="tx">${w.text}</p><div class="road" role="img" aria-label="${Math.round(w.part*100)} prosent av veien"><i style="width:${w.part*100}%"></i><span style="left:${w.part*100}%">${RUN}</span></div><p class="ends"><span>Oslo</span><span>${goal} · ${kmt(w.d)}</span></p><p class="soft">${kmt(w.left)} igjen. Avstanden er omtrent, i luftlinje.</p></div>`}
+const RUN='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="15" cy="4.500" r="1.800"/><path d="M8 9.500l4-2 3 2.500-3 4 3 2.500-1 4.500M15 10l1.500 2H19M11 15l-2 2.500H5"/></svg>';
+// Været, fra Open-Meteo. Bare stedsnavnet du skriver inn, sendes ut.
+let wx={state:""};
+const sun='<circle cx="32" cy="32" r="13" fill="#ffd23f"/><path d="M32 6v8M32 50v8M6 32h8M50 32h8M14 14l6 6M44 44l6 6M50 14l-6 6M20 44l-6 6" stroke="#ffb400" stroke-width="4" stroke-linecap="round"/>',cloud=c=>`<path d="M18 48a11 11 0 0 1 1-22 15 15 0 0 1 28 3 10 10 0 0 1-1 19z" fill="${c}" stroke="#12142b" stroke-width="2.500" stroke-linejoin="round"/>`;
+function sky(code,wind){const c=code,k=c<=1?["Sol",sun]:c===2?["Lettskyet",`<g transform="translate(14 -10) scale(.8)">${sun}</g>${cloud("#fff")}`]:c===3?["Skyet",cloud("#c8cde0")]:c<50?["Tåke",cloud("#c8cde0")+'<path d="M10 55h34M20 61h34" stroke="#8a90ac" stroke-width="3" stroke-linecap="round"/>']:(c>=71&&c<=77)||c===85||c===86?["Snø",cloud("#fff")+'<path d="M22 55v.1M32 59v.1M42 55v.1" stroke="#35a7ff" stroke-width="6" stroke-linecap="round"/>']:c>=95?["Torden",cloud("#8a90ac")+'<path d="M34 42l-8 12h7l-3 9 11-14h-7l4-7z" fill="#ffd23f" stroke="#12142b" stroke-width="1.500"/>']:["Regn",cloud("#c8cde0")+'<path d="M22 54l-3 6M33 54l-3 6M44 54l-3 6" stroke="#35a7ff" stroke-width="4" stroke-linecap="round"/>'];
+ const tip=c>=95?"Torden: vent med å løpe ute.":k[0]==="Snø"?"Se opp, det kan være glatt. Bruk refleks!":k[0]==="Regn"?"Ta på regnjakka. Sølepytter er lov!":wind>=8?"Det blåser godt. Løp mot vinden først!":c<=2?"Perfekt joggevær!":"Fint vær for en tur!";
+ return{n:k[0],tip,svg:`<svg viewBox="0 0 64 64" aria-hidden="true">${k[1]}</svg>`}}
+function wxHTML(){const P=S.place;
+ if(!P||wx.edit)return`<label for="pl2">Hvor vil du se været?</label><div class="row sp" style="margin-top:6px"><input id="pl2" type="text" maxlength="40" placeholder="Skriv stedet ditt" autocomplete="off"><button class="main" data-do="place">Vis</button></div>${wx.msg?`<p class="soft" role="status">${wx.msg}</p>`:""}`;
+ if(wx.state!=="ok")return`<p><b>Været i ${esc(P.n)}</b></p><p class="soft" role="status">${wx.state==="err"?"Får ikke hentet været akkurat nå.":"Henter været …"}</p><button class="ghost" data-do="newplace">Bytt sted</button>`;
+ const c=wx.data,k=sky(c.weather_code,c.wind_speed_10m);
+ return`<div class="wxr">${k.svg}<div><p class="temp num">${Math.round(c.temperature_2m)}°</p><p><b>${k.n}</b> · vind ${Math.round(c.wind_speed_10m)} m/s</p></div></div><p class="tip">${k.tip}</p><p class="soft">${esc(P.n)} · <button class="link" data-do="newplace">Bytt sted</button> · Værdata fra <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a></p>`}
+const wxShow=()=>{const e=$("#wx");if(e)e.innerHTML=wxHTML()};
+const getJSON=async u=>{const r=await fetch(u,{signal:AbortSignal.timeout?.(8000)});if(!r.ok)throw 0;return r.json()};
+async function weather(){const P=S.place;if(!P||wx.state==="load"||(wx.state==="ok"&&Date.now()-wx.t<18e5))return;wx={state:"load"};
+ try{const d=await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${P.lat}&longitude=${P.lon}&current=temperature_2m,weather_code,wind_speed_10m&wind_speed_unit=ms`);
+  if(typeof d.current?.temperature_2m!=="number")throw 0;wx={state:"ok",data:d.current,t:Date.now()}}catch{wx={state:"err"}}wxShow()}
+async function findPlace(){const v=$("#pl2").value.trim();if(!v)return;
+ try{const d=await getJSON(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(v)}&count=1&language=nb&countryCode=NO`),h=d.results?.[0];
+  if(!h){wx={state:"",edit:true,msg:"Fant ikke stedet. Prøv en by i nærheten."};return wxShow()}
+  S.place={n:h.name,lat:+h.latitude.toFixed(2),lon:+h.longitude.toFixed(2)};save();wx={state:""};weather();wxShow()}
+ catch{wx={state:"",edit:true,msg:"Får ikke kontakt. Sjekk nettet og prøv igjen."};wxShow()}}
+let jkm=null;
+const picker2=()=>`<section class="card hb"><p><b>Hvor langt jogget du?</b></p><div class="dist"><button data-jd="-0.5" aria-label="Kortere">−</button><b class="num" id="jk">${no(jkm,1)}<small>km</small></b><button data-jd="0.5" aria-label="Lengre">+</button></div><div class="chips" style="justify-content:center">${[1,2,3,5].map(k=>`<button data-jv="${k}">${k} km</button>`).join("")}</div></section>`;
+function jogg(){const r=R(),l=jogs(),tot=sumKm(l),last=l[l.length-1],best=Math.max(0,...l.map(o=>o.km));
+ jkm??=last?.km||2;
+ if(r&&!r.end){$("#head").innerHTML=`<h1 style="text-align:center;font-size:24px;margin-bottom:12px">${r.on?"Du er i gang!":"Pause"}</h1><div class="big num" id="clk">${hms(elapsed(r))}</div>`;
+  $("#view").innerHTML=`<div class="stack"><div class="row sp"><button class="main wide" data-do="${r.on?"pause":"resume"}">${r.on?"Pause":"Fortsett"}</button><button class="wide" data-do="stop">Jeg er ferdig</button></div><section class="card">${trip(tot)}</section></div>`;return tick()}
+ $("#head").innerHTML=`<h1>${r?"Bra løpt!":"Klar for en joggetur?"}</h1><div class="stats"><div><b class="num">${no(tot,1)}</b>km totalt</div><div><b class="num">${l.length}</b>${l.length===1?"tur":"turer"}</div><div><b class="num">${no(best,1)}</b>lengste km</div></div>`;
+ if(r){$("#view").innerHTML=`<div class="stack"><p class="soft" style="text-align:center">Du var ute i ${hms(r.ms)}.</p>${picker2()}<button class="main wide" data-do="keep">Lagre turen</button><button class="ghost" style="width:100%" data-do="drop">Slett turen</button></div>`;return}
+ $("#view").innerHTML=`<div class="stack"><section class="card" id="wx">${wxHTML()}</section><section class="card">${trip(tot)}${where(tot).passed.length?`<p class="chips">${where(tot).passed.map(x=>`<span class="pt done">${x[1]} ✓</span>`).join("")}</p>`:""}</section>${picker2()}<button class="main wide" data-do="keep">Jeg har jogget!<small>${STAR}Gir 2 poeng</small></button><button class="wide" data-do="go">Ta tida mens du løper</button></div>`;weather()}
 function tick(){if(restEnd){const l=restEnd-Date.now(),e=$("#rs");if(l<=0){restEnd=0;bar();toast("Pausen er over. Neste sett!","",null,4000);try{navigator.vibrate?.(200)}catch{}}else if(e)e.textContent=hms(l+999)}
  const c=$(".sclk");if(c&&S.act)c.textContent=S.act.t?hms(Date.now()-S.act.t):"";
- const r=R();if(S.tab!=="jogg"||!$("#clk"))return;const ms=r?elapsed(r):0,km=r?r.m/1000:0;$("#clk").textContent=hms(ms);$("#d").textContent=no(km,2);$("#pc").textContent=pace(km,ms);$("#kc").textContent=(r&&kcal(km,ms))??"–";const g=r?.on?gps:"";if($("#gps").textContent!==g)$("#gps").textContent=g}
-function draw(){const c=$("#trace"),r=R();if(!c||c.hidden||!r)return;const w=c.clientWidth,h=c.clientHeight,q=devicePixelRatio||1,x=c.getContext("2d");c.width=w*q;c.height=h*q;x.scale(q,q);const A=r.seg.flat();
- x.font="16px Barlow, sans-serif";if(A.length<2){x.fillStyle=getComputedStyle(document.body).color;x.textAlign="center";x.fillText("Ruta tegnes her når du løper",w/2,h/2);return}
- const f=Math.cos(A[0][0]*Math.PI/180),X=A.map(p=>p[1]*f),Y=A.map(p=>-p[0]),a=Math.min(...X),b=Math.max(...X),u=Math.min(...Y),v=Math.max(...Y),k=Math.min((w-48)/(b-a||1e-9),(h-48)/(v-u||1e-9)),P=p=>[w/2+(p[1]*f-(a+b)/2)*k,h/2+(-p[0]-(u+v)/2)*k];
- x.strokeStyle=x.fillStyle=getComputedStyle(c).color;x.lineWidth=6;x.lineJoin=x.lineCap="round";for(const g of r.seg){x.beginPath();g.forEach((p,i)=>x[i?"lineTo":"moveTo"](...P(p)));x.stroke()}
- x.beginPath();x.arc(...P(A[A.length-1]),10,0,7);x.fill()}
+ const r=R();if(S.tab==="jogg"&&r&&$("#clk"))$("#clk").textContent=hms(elapsed(r))}
 // Håndball: ett trykk per treningsdag
 const hb=(t=Date.now())=>S.log.find(o=>o.k==="h"&&day(o.t)===day(t));
 function hand(){const now=hb(),w=S.log.filter(o=>o.k==="h"&&wnr(o.t)===wnr(Date.now())).length,got=now?score().p-score(Date.now(),S.log.filter(o=>o!==now)).p:0;
@@ -375,7 +391,7 @@ function hand(){const now=hb(),w=S.log.filter(o=>o.k==="h"&&wnr(o.t)===wnr(Date.
 function logg(){const X=week().flatMap(d=>d.x),st=X.filter(o=>o.k==="s"),km=X.reduce((a,o)=>a+(o.km||0),0),ms=st.reduce((a,o)=>a+(o.ms||0),0);
  $("#head").innerHTML=`<h1>Denne uka</h1>${strip()}<div class="stats"><div><b class="num">${X.length}</b>${X.length===1?"økt":"økter"}</div><div><b class="num">${ms?mins(ms):"0 min"}</b>styrke</div><div><b class="num">${no(km,1)}</b>km jogging</div></div>`;
  const L=[...S.log].sort((a,b)=>b.t-a.t);
- $("#view").innerHTML=`<div class="stack">${L.length?L.map(o=>{const s=o.k==="s";if(o.k==="h")return`<section class="card"><p class="soft">${new Date(o.t).toLocaleDateString("nb-NO",{weekday:"long",day:"numeric",month:"long"})}</p><h3>Håndballtrening</h3><div class="row sp" style="margin-top:10px"><span></span><button class="ghost" data-del="${esc(o.id)}">Slett</button></div></section>`;return`<section class="card"><p class="soft">${new Date(o.t).toLocaleDateString("nb-NO",{weekday:"long",day:"numeric",month:"long"})}</p><h3>${s?esc(o.n):"Jogging"}</h3><p>${(s?[o.ms?mins(o.ms):"",`${+o.done} av ${+o.of} sett`]:[hms(o.ms),o.km?no(o.km,2)+" km":"",o.km?pace(o.km,o.ms)+" min per km":"",o.kcal?"ca. "+ +o.kcal+" kcal":""]).filter(Boolean).join(" · ")}</p>${s&&o.x?.length?`<p class="soft">${o.x.map(e=>esc(e.n)+(e.kg?" "+kgt(+e.kg):"")).join(", ")}</p>`:""}<div class="row sp" style="margin-top:10px">${s&&lastIds(o).length?`<button class="main" data-rep="${esc(o.id)}">Gjenta økta</button>`:"<span></span>"}<button class="ghost" data-del="${esc(o.id)}">Slett</button></div></section>`}).join(""):`<h2 style="margin-top:0">Ingen økter ennå</h2><p>Når du har fullført en økt, en joggetur eller en håndballtrening, dukker den opp her.</p><button class="main wide" data-tab="styrke">Velg en økt</button>`}
+ $("#view").innerHTML=`<div class="stack">${L.length?L.map(o=>{const s=o.k==="s";if(o.k==="h")return`<section class="card"><p class="soft">${new Date(o.t).toLocaleDateString("nb-NO",{weekday:"long",day:"numeric",month:"long"})}</p><h3>Håndballtrening</h3><div class="row sp" style="margin-top:10px"><span></span><button class="ghost" data-del="${esc(o.id)}">Slett</button></div></section>`;return`<section class="card"><p class="soft">${new Date(o.t).toLocaleDateString("nb-NO",{weekday:"long",day:"numeric",month:"long"})}</p><h3>${s?esc(o.n):"Jogging"}</h3><p>${(s?[o.ms?mins(o.ms):"",`${+o.done} av ${+o.of} sett`]:[o.km?kmt(o.km):"",o.ms?hms(o.ms):"",pace(o.km,o.ms)?pace(o.km,o.ms)+" min per km":""]).filter(Boolean).join(" · ")}</p>${s&&o.x?.length?`<p class="soft">${o.x.map(e=>esc(e.n)+(e.kg?" "+kgt(+e.kg):"")).join(", ")}</p>`:""}<div class="row sp" style="margin-top:10px">${s&&lastIds(o).length?`<button class="main" data-rep="${esc(o.id)}">Gjenta økta</button>`:"<span></span>"}<button class="ghost" data-del="${esc(o.id)}">Slett</button></div></section>`}).join(""):`<h2 style="margin-top:0">Ingen økter ennå</h2><p>Når du har fullført en økt, en joggetur eller en håndballtrening, dukker den opp her.</p><button class="main wide" data-tab="styrke">Velg en økt</button>`}
  <details><summary>Sikkerhetskopi</summary><p class="soft">Øktene ligger bare på denne telefonen. Lagre en kopi hvis du skal bytte telefon.</p><div class="stack" style="margin-top:10px">${top===self?`<button data-do="export">Lagre kopi</button>`:""}<div><label for="imp">Hent inn kopi</label><input id="imp" type="file" accept=".json,application/json" style="margin-top:6px"></div></div></details></div>`}
 function render(){$("#top").className="";$("nav [data-tab=styrke]").lastChild.textContent=HERO[S.hero]?.n||"Min helt";document.querySelectorAll("nav button").forEach(b=>b.dataset.tab===S.tab?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));({styrke,jogg,hand,logg})[S.tab]();bar();if(!saveOK)toast("Kunne ikke lagre på telefonen. Øktene kan bli borte.")}
 const up=()=>{save();render()},refocus=s=>document.querySelector(s)?.focus({preventScroll:true}),shut=()=>$("#dlg").open&&$("#dlg").close();
@@ -401,17 +417,24 @@ const DO={undo(){$("#toast").hidden=true;const f=undoFn;undoFn=null;f?.()},close
  ball(){if(hb())return;const was=score().p;S.log.push({id:uid(),k:"h",t:Date.now()});const p=score().p,gain=p-was,up2=level(p)>level(was);up();fest(up2?"Nivå opp!":cheer(),up2?`Du er nå «${RANK[level(p)].n}»`:gain?`Håndballtrening · +${gain} poeng`:"Håndballtreningen er registrert",true)},
  unball(){const o=hb();S.log=S.log.filter(x=>x!==o);$("#fest").hidden=true;up()},
  go(){more(DO.run)},
- run(){S.run={t:Date.now(),on:Date.now(),ms:0,m:0,seg:[[]]};gpsOn();awake(true);up()},
- pause(){const r=R();r.ms=elapsed(r);r.on=0;gpsOff();awake(false);up()},
- resume(){const r=R();r.on=Date.now();r.seg.push([]);gpsOn();awake(true);up()},
- stop(){const r=R();r.ms=elapsed(r);r.on=0;r.end=1;gpsOff();awake(false);up()},
- keep(){const r=R(),km=dec($("#km").value)||0,o={id:uid(),k:"j",t:r.t,ms:r.ms,km,kcal:kcal(km,r.ms)};S.log.push(o);S.run=null;S.tab="logg";up();scrollTo(0,0);toast("Turen er lagret","Angre",()=>{S.log=S.log.filter(x=>x.id!==o.id);S.run=r;S.tab="jogg";up()})},
+ run(){S.run={on:Date.now(),t:Date.now(),ms:0};up();scrollTo(0,0)},
+ pause(){const r=R();r.ms=elapsed(r);r.on=0;up()},
+ resume(){const r=R();r.on=Date.now();up()},
+ stop(){const r=R();r.ms=elapsed(r);r.on=0;r.end=1;up();scrollTo(0,0)},
+ place:findPlace,newplace(){wx.edit=true;wx.msg="";wxShow();$("#pl2")?.focus()},
+ keep(){const r=R(),km=jkm,before=jogs(),was=score().p,o={id:uid(),k:"j",t:r?.t||Date.now(),ms:r?.ms||0,km};S.log.push(o);S.run=null;
+  const now=score().p,gain=now-was,tot=sumKm(jogs()),prev=before[before.length-1],best=Math.max(0,...before.map(x=>x.km)),h=HERO[S.hero]?S.hero:"blitz";
+  const fresh2=REISE.filter(x=>sumKm(before)<x[0]&&tot>=x[0]),diff=prev?Math.round((km-prev.km)*10)/10:0;
+  const comp=!prev?"Din første joggetur!":km>best?`Ny rekord! Din lengste tur noen gang.`:diff>0?`${kmt(diff)} lenger enn sist!`:diff<0?`${kmt(-diff)} kortere enn sist. Alle turer teller!`:"Like langt som sist. Stødig!";
+  up();scrollTo(0,0);undoFn=()=>{S.log=S.log.filter(x=>x.id!==o.id);S.run=r;S.tab="jogg";up()};
+  $("#dlg").innerHTML=`${confetti(fresh2.length||km>best?80:40)}<div class="dh win">${hero(h,level(now))}<h2>${fresh2.length?`Du kom fram til ${fresh2[fresh2.length-1][1]}!`:"Godt løpt!"}</h2><p class="plusp">+${kmt(km)}</p><p><b>${comp}</b></p><p class="soft">${gain?`+${gain} poeng`:"Du har allerede fått alle poengene for i dag."} · ${kmt(tot)} totalt</p>${trip(tot)}</div><div class="db stack"><button class="main wide" data-do="close">Ferdig</button><button class="ghost" style="width:100%" data-do="unfin">Angre</button></div>`;$("#dlg").showModal();try{navigator.vibrate?.([120,60,200])}catch{}},
  drop(){const r=R();S.run=null;up();toast("Turen er slettet","Angre",()=>{S.run=r;up()})},
  export(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="treningsappen-kopi.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}};
 document.addEventListener("click",ev=>{if(ev.target===$("#dlg"))return shut();const b=ev.target.closest("button");if(!b)return;const d=b.dataset,A=S.act;
  if(d.do)return DO[d.do]();
  if(d.tab){if(S.tab==="styrke"&&d.tab==="styrke"||A&&!A.t)leave();else home=false;S.tab=d.tab;edit=false;up();scrollTo(0,0)}
  else if(d.hero){S.hero=d.hero;save();shut();render()}
+ else if(d.jd||d.jv){jkm=d.jv?+d.jv:Math.max(.5,Math.min(42,jkm+ +d.jd));$("#jk").innerHTML=`${no(jkm,1)}<small>km</small>`}
  else if(d.open){if(busy())return;const r=S.rout.find(r=>r.id===d.open);more(()=>begin(r.id,r.n,r.x))}
  else if(d.rep){if(busy())return;const o=S.log.find(o=>o.id===d.rep),x=lastIds(o),r=S.rout.find(r=>r.id===o.rid||r.n===o.n);more(()=>begin(r&&r.x.join()===x.join()?r.id:null,o.n,x))}
  else if(d.set){const D=A.sets[d.set]||=[],i=+d.i;D[i]=!D[i];const first=!A.t;if(first)A.t=Date.now();A.last=Date.now();save();
@@ -429,15 +452,14 @@ document.addEventListener("click",ev=>{if(ev.target===$("#dlg"))return shut();co
  else if(d.st){const f=form;if(d.st==="s"){f.s=!f.s;f.u=f.s?30:10}else if(d.st==="ns")f.ns=Math.max(1,Math.min(8,f.ns+ +d.d));else f.u=Math.max(f.s?5:1,Math.min(300,f.u+d.d*(f.s?5:1)));ost();refocus(`[data-st="${d.st}"][data-d="${d.d}"]`)}
  else if(d.del){const o=S.log.find(x=>x.id===d.del);S.log=S.log.filter(x=>x!==o);up();toast("Økta er slettet","Angre",()=>{S.log.push(o);up()})}});
 $("#dlg").addEventListener("close",()=>{form=null;render()});
-document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="q"&&$("[data-do=mk]"))DO.mk()});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="pl2")findPlace();if(e.key==="Enter"&&e.target.id==="q"&&$("[data-do=mk]"))DO.mk()});
 document.addEventListener("input",e=>{const v=e.target.value;if(e.target.id==="q")plist();
  if(e.target.id==="rn"&&v.trim()){S.act.n=v.trim();const r=rout();if(r)r.n=S.act.n;$("#head h1").textContent=S.act.n;save()}
- if(e.target.id==="wt"){const w=dec(v);S.weight=w&&w>=15&&w<=250?w:null;save();tick()}if(e.target.id==="km"){R().km=dec(v)||0;save();sum()}});
+});
 document.addEventListener("change",async e=>{if(e.target.id!=="imp"||!e.target.files[0])return;try{const o=JSON.parse(await e.target.files[0].text());if(o.v!==1||!Array.isArray(o.log))throw 0;const old=S;S={...load(o),run:old.run,tab:"logg"};up();toast("Kopien er hentet inn","Angre",()=>{S=old;up()})}catch{toast("Denne fila er ikke en kopi fra Treningsappen")}});
 document.addEventListener("toggle",e=>{const i=e.target.dataset?.ex;if(i)e.target.open?open.add(i):open.delete(i)},true);
-document.addEventListener("visibilitychange",()=>{if(document.hidden)return;tick();if(R()?.on){awake(true);gpsOff();gpsOn()}});
-addEventListener("resize",()=>{draw();bar()});
-render();if(R()?.on){gpsOn();awake(true)}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){tick();if(S.tab==="jogg")weather()}});
+render();
 setInterval(tick,500);
 if(top===self&&location.protocol.startsWith("http")){const l=document.createElement("link");l.rel="manifest";l.href="manifest.webmanifest";document.head.append(l);const a=document.createElement("link");a.rel="apple-touch-icon";a.href="ikon-192.png";document.head.append(a);navigator.serviceWorker?.register("sw.js").catch(()=>{});navigator.storage?.persist?.()}
 }
