@@ -98,7 +98,7 @@ label{font-weight:700;display:block}label+input,label+textarea{margin-top:6px}
 .link{background:none;border:0;padding:0;min-height:0;color:var(--link);text-decoration:underline;font-size:inherit}.soft a{color:var(--link)}
 .dist{display:flex;align-items:center;justify-content:center;gap:16px;margin:10px 0}.dist button{width:64px;height:64px;border-radius:50%;padding:0;font-size:32px;background:var(--in);flex:none}.dist b{font-size:52px;font-weight:800;min-width:150px;line-height:1.1}.dist small{font-size:18px;margin-left:4px}
 .card .chips button{background:var(--in);padding:6px 14px}.wide small{display:block;font-size:14px;font-weight:700}
-.win>svg{width:150px}.win>svg[viewBox="0 0 64 64"]{width:96px}.win h2{font-size:34px}.plusp{font-size:38px;font-weight:800;margin-top:6px}.plusp .star{width:34px;height:34px;vertical-align:-4px}
+.tx{font-size:20px;font-weight:800;text-align:center;line-height:1.3}.next{text-align:center;font-weight:800;margin-top:6px}.runner svg{width:170px;display:block;margin:auto}.medals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;padding-inline:8px}.medals span{display:block}.medal{width:62px;height:62px;display:block;margin:auto}.medals b{display:block}.win>svg.medal{width:120px;height:120px}.win>svg{width:150px}.win>svg[viewBox="0 0 64 64"]{width:96px}.win h2{font-size:34px}.plusp{font-size:38px;font-weight:800;margin-top:6px}.plusp .star{width:34px;height:34px;vertical-align:-4px}
 .tick{animation:pop .4s cubic-bezier(.2,2,.4,1)}
 @keyframes pop{from{transform:scale(.6)}}@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
 @media(prefers-reduced-motion:reduce){.confetti{display:none}.pop,.tick{animation:none}}
@@ -250,7 +250,7 @@ function hero(id,l,label){const h=HERO[id],o="#12142b",m=l,sw=(h.g?17:20)+m*3.6,
 // Poeng 0–100: 1 for hver ferdige øvelse, 2 for hele økta, 2 for en joggetur, høyst 7 per dag.
 // Ekstra styrkeøkt utover ukesmålet gir 3 i bonus. En hel uke uten trening flytter deg ned ett nivå.
 const HB=3,DAG=7,EKSTRA=3,full=o=>{const x=o.x||[];if(x[0]?.N)return x.filter(e=>e.s>=e.N).length;return o.done>=o.of?x.length||Math.floor(o.done/3):Math.min(x.length||99,Math.floor(o.done/3))};
-const worth=o=>o.k==="s"?full(o)+(o.of&&o.done>=o.of?2:0):o.k==="h"?HB:o.ms>=3e5||o.km>=.5?2:0;
+const worth=o=>o.k==="s"?full(o)+(o.of&&o.done>=o.of?2:0):o.k==="h"?HB:!o.ms&&o.km>=.5?2:[5,10,20,30].filter(m=>o.ms>=m*6e4).length;
 const dnr=t=>Math.round(day(t)/864e5),wnr=t=>Math.floor((dnr(t)+3)/7);
 const down=(p,weeks)=>{for(let i=0;i<weeks&&p>0;i++){const l=level(p);p=l?RANK[l].p-1:Math.max(0,p-5)}return p};
 function score(now=Date.now(),log=S.log){let p=0,week=null,date=null,got=0,n=0,extra=0,extraDay=null;const goal=S.goal||2,bonus=new Set();
@@ -263,7 +263,7 @@ function score(now=Date.now(),log=S.log){let p=0,week=null,date=null,got=0,n=0,e
 // Økta slik den blir lagret, og poengene den gir
 const entry=()=>{const A=S.act,[a,b]=count(),x=A.x.filter(ex);return{id:uid(),k:"s",t:A.t||Date.now(),ms:used(),n:A.n,rid:A.rid,done:a,of:b,x:x.map(i=>({id:i,n:ex(i).n,kg:ex(i).kg&&S.kg[i]||0,s:(A.sets[i]||[]).slice(0,ns(i)).filter(Boolean).length,N:ns(i),u:unit(i)}))}};
 const STAR='<svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.500 7 .800-5.200 4.800 1.400 7-6.200-3.600-6.200 3.600 1.400-7L2 9.300l7-.800z"/></svg>';
-const rules=`<ul class="rules"><li><b>1 sett</b> fyller opp øvelsen</li><li><b>Ferdig øvelse</b> (alle settene) gir <b>1 poeng</b></li><li><b>Hele økta ferdig</b> gir <b>2 poeng ekstra</b></li><li><b>Joggetur</b> på minst 5 minutter gir <b>2 poeng</b></li><li><b>Håndballtrening</b> gir <b>${HB} poeng</b></li><li>Høyst ${DAG} poeng per dag, for kroppen trenger hvile</li><li><b>Bonus:</b> styrketrener du mer enn ukesmålet, får du <b>${EKSTRA} bonuspoeng</b> (minst 3 ferdige øvelser, høyst 2 ganger i uka)</li><li><b>En hel uke uten trening</b> (mandag–søndag) flytter deg <b>ned ett nivå</b></li></ul>`;
+const rules=`<ul class="rules"><li><b>1 sett</b> fyller opp øvelsen</li><li><b>Ferdig øvelse</b> (alle settene) gir <b>1 poeng</b></li><li><b>Hele økta ferdig</b> gir <b>2 poeng ekstra</b></li><li><b>Jogging</b>: 5 min gir <b>1 poeng</b>, 10 min <b>2</b>, 20 min <b>3</b> og 30 min <b>4 poeng</b></li><li><b>Håndballtrening</b> gir <b>${HB} poeng</b></li><li>Høyst ${DAG} poeng per dag, for kroppen trenger hvile</li><li><b>Bonus:</b> styrketrener du mer enn ukesmålet, får du <b>${EKSTRA} bonuspoeng</b> (minst 3 ferdige øvelser, høyst 2 ganger i uka)</li><li><b>En hel uke uten trening</b> (mandag–søndag) flytter deg <b>ned ett nivå</b></li></ul>`;
 // Feiring
 let festT;
 const confetti=n=>`<div class="confetti" aria-hidden="true">${Array.from({length:n},(_,i)=>`<i style="left:${Math.random()*100}%;animation-delay:${(Math.random()*.5).toFixed(2)}s;background:${["#ffd23f","#ff4d8d","#35e0ff","#7dff9b","#ff7a1a"][i%5]}"></i>`).join("")}</div>`;
@@ -337,15 +337,17 @@ const begin=(rid,n,x)=>{S.act={rid,n,x:[...x],sets:{},t:0,last:0};home=false;edi
 const busy=()=>{if(S.act?.t){toast("Du har allerede en økt i gang","Gå til økta",()=>{home=false;S.tab="styrke";up()});return true}};
 // Jogging
 const R=()=>S.run,elapsed=r=>r.ms+(r.on?Date.now()-r.on:0);
-const pace=(km,ms)=>ms>=6e4&&km>=.05?hms(ms/km).replace(/^0/,""):"";
-const jogs=()=>S.log.filter(o=>o.k==="j"&&o.km>0).sort((a,b)=>a.t-b.t),sumKm=l=>Math.round(l.reduce((a,o)=>a+o.km,0)*10)/10,kmt=k=>no(k,k%1?1:0)+" km";
+const mnt=o=>Math.floor((o.ms||0)/6e4),jogs=()=>S.log.filter(o=>o.k==="j"&&mnt(o)>0).sort((a,b)=>a.t-b.t),sumMin=l=>l.reduce((a,o)=>a+mnt(o),0),kmt=k=>no(k,0)+" km";
+const PR_MIN=5; // ett minutt jogging flytter deg 5 km på reisen
+const MEDAL=[[10,"Bronse","#d98a4b"],[20,"Sølv","#cfd6e6"],[30,"Gull","#ffd23f"]],CHEER=[[5,"God start!"],[10,"Bronse! Du er varm nå!"],[15,"Sterkt! Du holder ut!"],[20,"Sølv! Rå utholdenhet!"],[25,"Utrolig! Snart gull!"],[30,"Gull! Legendarisk!"]];
+const medal=m=>[...MEDAL].reverse().find(x=>m>=x[0]),disc=(c,t)=>`<svg class="medal" viewBox="0 0 64 64" aria-hidden="true"><path d="M20 4h9l7 20h-10zM44 4h-9l-7 20h10z" fill="#2a3cf0"/><circle cx="32" cy="41" r="19" fill="${c}" stroke="#12142b" stroke-width="3"/><text x="32" y="47" text-anchor="middle" font-size="17" font-weight="800" fill="#12142b">${t}</text></svg>`;
 // Reisen: omtrentlig avstand i luftlinje fra Oslo
 const REISE=[[10,"din første mil"],[35,"Drammen"],[100,"Hamar"],[250,"Gøteborg"],[390,"Trondheim"],[480,"København"],[840,"Berlin"],[1150,"London"],[2000,"Italia"],[3600,"Egypt"],[5900,"New York"],[8400,"Tokyo"],[16000,"Sydney"],[40000,"jorda rundt"]];
 const where=km=>{let i=REISE.findIndex(r=>km<r[0]);if(i<0)i=REISE.length-1;const[d,n]=REISE[i],passed=REISE.filter(r=>km>=r[0]),part=Math.min(1,km/d),sted=i?n:"din første mil";
- const text=!km?"Første stopp: din første mil. Ut og løp!":part>=1?"Du har løpt jorda rundt. Utrolig!":i===0?`${kmt(Math.round((d-km)*10)/10)} igjen til din første mil!`:part>=.85?`Nå er du nesten framme i ${n}!`:part>=.6?`Du er godt over halvveis til ${sted}!`:part>=.45?`Nå har du løpt halvveis til ${sted}!`:part>=.22?`Nå har du løpt en fjerdedel av veien til ${sted}!`:`Nå er du på vei mot ${sted}!`;
+ const text=!km?"Første stopp: din første mil. Ut og løp!":part>=1?"Du har løpt jorda rundt. Utrolig!":i===0?`${kmt(d-km)} igjen til din første mil!`:part>=.85?`Nå er du nesten framme i ${n}!`:part>=.6?`Du er godt over halvveis til ${sted}!`:part>=.45?`Nå har du løpt halvveis til ${sted}!`:part>=.22?`Nå har du løpt en fjerdedel av veien til ${sted}!`:`Nå er du på vei mot ${sted}!`;
  return{d,n,part,passed,text,left:Math.max(0,Math.round((d-km)*10)/10)}};
 function trip(km){const w=where(km),goal=w.n==="jorda rundt"?"Jorda rundt":w.n==="din første mil"?"1 mil":w.n;
- return`<div class="trip"><p class="tx">${w.text}</p><div class="road" role="img" aria-label="${Math.round(w.part*100)} prosent av veien"><i style="width:${w.part*100}%"></i><span style="left:${w.part*100}%">${RUN}</span></div><p class="ends"><span>Oslo</span><span>${goal} · ${kmt(w.d)}</span></p><p class="soft">${kmt(w.left)} igjen. Avstanden er omtrent, i luftlinje.</p></div>`}
+ return`<div class="trip"><p class="tx">${w.text}</p><div class="road" role="img" aria-label="${Math.round(w.part*100)} prosent av veien"><i style="width:${w.part*100}%"></i><span style="left:${w.part*100}%">${RUN}</span></div><p class="ends"><span>Oslo</span><span>${goal} · ${kmt(w.d)}</span></p><p class="soft">${kmt(w.left)} igjen = ${Math.ceil(w.left/PR_MIN)} minutter jogging. 1 minutt er ${PR_MIN} km på reisen.</p></div>`}
 const RUN='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="15" cy="4.500" r="1.800"/><path d="M8 9.500l4-2 3 2.500-3 4 3 2.500-1 4.500M15 10l1.500 2H19M11 15l-2 2.500H5"/></svg>';
 // Været, fra Open-Meteo. Bare stedsnavnet du skriver inn, sendes ut.
 let wx={state:""};
@@ -368,18 +370,31 @@ async function findPlace(){const v=$("#pl2").value.trim();if(!v)return;
   if(!h){wx={state:"",edit:true,msg:"Fant ikke stedet. Prøv en by i nærheten."};return wxShow()}
   S.place={n:h.name,lat:+h.latitude.toFixed(2),lon:+h.longitude.toFixed(2)};save();wx={state:""};weather();wxShow()}
  catch{wx={state:"",edit:true,msg:"Får ikke kontakt. Sjekk nettet og prøv igjen."};wxShow()}}
-let jkm=null;
-const picker2=()=>`<section class="card hb"><p><b>Hvor langt jogget du?</b></p><div class="dist"><button data-jd="-0.5" aria-label="Kortere">−</button><b class="num" id="jk">${no(jkm,1)}<small>km</small></b><button data-jd="0.5" aria-label="Lengre">+</button></div><div class="chips" style="justify-content:center">${[1,2,3,5].map(k=>`<button data-jv="${k}">${k} km</button>`).join("")}</div></section>`;
-function jogg(){const r=R(),l=jogs(),tot=sumKm(l),last=l[l.length-1],best=Math.max(0,...l.map(o=>o.km));
- jkm??=last?.km||2;
- if(r&&!r.end){$("#head").innerHTML=`<h1 style="text-align:center;font-size:24px;margin-bottom:12px">${r.on?"Du er i gang!":"Pause"}</h1><div class="big num" id="clk">${hms(elapsed(r))}</div>`;
-  $("#view").innerHTML=`<div class="stack"><div class="row sp"><button class="main wide" data-do="${r.on?"pause":"resume"}">${r.on?"Pause":"Fortsett"}</button><button class="wide" data-do="stop">Jeg er ferdig</button></div><section class="card">${trip(tot)}</section></div>`;return tick()}
- $("#head").innerHTML=`<h1>${r?"Bra løpt!":"Klar for en joggetur?"}</h1><div class="stats"><div><b class="num">${no(tot,1)}</b>km totalt</div><div><b class="num">${l.length}</b>${l.length===1?"tur":"turer"}</div><div><b class="num">${no(best,1)}</b>lengste km</div></div>`;
- if(r){$("#view").innerHTML=`<div class="stack"><p class="soft" style="text-align:center">Du var ute i ${hms(r.ms)}.</p>${picker2()}<button class="main wide" data-do="keep">Lagre turen</button><button class="ghost" style="width:100%" data-do="drop">Slett turen</button></div>`;return}
- $("#view").innerHTML=`<div class="stack"><section class="card" id="wx">${wxHTML()}</section><section class="card">${trip(tot)}${where(tot).passed.length?`<p class="chips">${where(tot).passed.map(x=>`<span class="pt done">${x[1]} ✓</span>`).join("")}</p>`:""}</section>${picker2()}<button class="main wide" data-do="keep">Jeg har jogget!<small>${STAR}Gir 2 poeng</small></button><button class="wide" data-do="go">Ta tida mens du løper</button></div>`;weather()}
+let jm=10;
+const nextMedal=m=>MEDAL.find(x=>m<x[0]);
+function jogg(){const r=R(),l=jogs(),tot=sumMin(l),km=tot*PR_MIN,best=Math.max(0,...l.map(mnt));
+ if(r){const h=HERO[S.hero]?S.hero:"blitz";$("#head").innerHTML=`<h1 style="text-align:center;font-size:24px;margin-bottom:12px">${r.on?"Du er i gang!":"Pause"}</h1><div class="big num" id="clk">${hms(elapsed(r))}</div><p class="next" id="nx"></p><div class="bar"><i id="jb"></i></div>`;
+  $("#view").innerHTML=`<div class="stack"><div class="row sp"><button class="wide" data-do="${r.on?"pause":"resume"}">${r.on?"Pause":"Fortsett"}</button><button class="main wide" data-do="stop">Jeg er ferdig</button></div><div class="runner">${hero(h,level(score().p))}</div><p class="tip" style="text-align:center">Klarer du å snakke mens du løper? Da er farten passe. Gåpauser er lov!</p><button class="ghost" style="width:100%" data-do="drop">Avbryt turen</button></div>`;return tick()}
+ const count=MEDAL.map(x=>l.filter(o=>medal(mnt(o))===x).length);
+ $("#head").innerHTML=`<h1>Klar for en joggetur?</h1><div class="stats"><div><b class="num">${tot}</b>min totalt</div><div><b class="num">${l.length}</b>${l.length===1?"tur":"turer"}</div><div><b class="num">${best}</b>min rekord</div></div>`;
+ $("#view").innerHTML=`<div class="stack"><p class="tx">${best?`Rekorden din er ${best} minutter. Klarer du ${best+1}?`:"10 minutter er bedre enn ingenting. Sett din første rekord!"}</p><button class="main wide hbtn" data-do="go">Start joggetur<small>${STAR}Du får poeng etter 5 minutter</small></button>
+ <section class="card" id="wx">${wxHTML()}</section>
+ <section class="card medals">${MEDAL.map((x,i)=>`<div>${disc(x[2],x[0])}<b>${x[1]}</b><span class="soft">${x[0]} min</span><span class="num">${count[i]} ${count[i]===1?"gang":"ganger"}</span></div>`).join("")}</section>
+ <section class="card">${trip(km)}${where(km).passed.length?`<p class="chips">${where(km).passed.map(x=>`<span class="pt done">${x[1]} ✓</span>`).join("")}</p>`:""}</section>
+ <details data-ex="manuelt" ${open.has("manuelt")?"open":""}><summary>Løp du uten telefonen?</summary><section class="card hb"><p><b>Hvor lenge jogget du?</b></p><div class="dist"><button data-jd="-1" aria-label="Færre minutter">−</button><b class="num" id="jk">${jm}<small>min</small></b><button data-jd="1" aria-label="Flere minutter">+</button></div><button class="main wide" data-do="manual">Lagre turen</button></section></details></div>`;weather()}
+function saveRun(ms){const r=R(),before=jogs(),was=score().p,o={id:uid(),k:"j",t:r?.t||Date.now(),ms};S.log.push(o);S.run=null;
+ const m=mnt(o),now=score().p,gain=now-was,km=sumMin(jogs())*PR_MIN,prev=before[before.length-1],best=Math.max(0,...before.map(mnt)),h=HERO[S.hero]?S.hero:"blitz",md=medal(m),nm=nextMedal(m),diff=prev?m-mnt(prev):0;
+ const fresh2=REISE.filter(x=>sumMin(before)*PR_MIN<x[0]&&km>=x[0]),min=n=>n+(n===1?" minutt":" minutter");
+ const comp=!prev?"Din første joggetur!":m>best?"Ny rekord! Så lenge har du aldri holdt ut.":diff>0?`${min(diff)} lenger enn sist!`:diff<0?`${min(-diff)} kortere enn sist. Alle turer teller!`:"Like lenge som sist. Stødig!";
+ up();scrollTo(0,0);undoFn=()=>{S.log=S.log.filter(x=>x.id!==o.id);S.run=r;S.tab="jogg";up()};
+ $("#fest").hidden=true;
+ $("#dlg").innerHTML=`${confetti(md||m>best?80:40)}<div class="dh win">${md?disc(md[2],md[0]):hero(h,level(now))}<h2>${md?`${md[1]}medalje!`:"Godt løpt!"}</h2><p class="plusp">${min(m)}</p><p><b>${comp}</b></p><p class="soft">${gain?`+${gain} poeng`:m<5?"Poeng får du fra 5 minutter.":"Du har allerede fått alle poengene for i dag."}${nm?` · ${nm[1].toLowerCase()} ved ${nm[0]} min`:""}</p>${fresh2.length?`<p><b>Du kom fram til ${fresh2[fresh2.length-1][1]}!</b></p>`:""}${trip(km)}</div><div class="db stack"><button class="main wide" data-do="close">Ferdig</button><button class="ghost" style="width:100%" data-do="unfin">Angre</button></div>`;$("#dlg").showModal();try{navigator.vibrate?.([120,60,200])}catch{}}
 function tick(){if(restEnd){const l=restEnd-Date.now(),e=$("#rs");if(l<=0){restEnd=0;bar();toast("Pausen er over. Neste sett!","",null,4000);try{navigator.vibrate?.(200)}catch{}}else if(e)e.textContent=hms(l+999)}
  const c=$(".sclk");if(c&&S.act)c.textContent=S.act.t?hms(Date.now()-S.act.t):"";
- const r=R();if(S.tab==="jogg"&&r&&$("#clk"))$("#clk").textContent=hms(elapsed(r))}
+ const r=R();if(S.tab!=="jogg"||!r||!$("#clk"))return;const ms=elapsed(r),sec=ms/1000,rec=Math.max(0,...jogs().map(mnt)),goals=[...new Set([...CHEER.map(x=>x[0]),...(rec?[rec+1]:[])])].sort((a,b)=>a-b),nx=goals.find(g=>sec<g*60),prev=Math.max(0,...goals.filter(g=>g*60<=sec));
+ $("#clk").textContent=hms(ms);$("#jb").style.width=(nx?(sec-prev*60)/((nx-prev)*60)*100:100)+"%";$("#nx").textContent=!nx?"Du har nådd alle delmålene!":`${hms(nx*6e4-ms+999)} til ${rec&&nx===rec+1?"ny rekord":nx+" minutter"}`;
+ const done=rec&&sec>=(rec+1)*60?[rec+1,"Ny rekord! Fortsett så lenge det føles bra."]:null,hit=[...CHEER,...(done?[done]:[])].filter(x=>sec>=x[0]*60).sort((a,b)=>a[0]-b[0]).pop();
+ if(hit&&hit[0]>(r.seen||0)){r.seen=hit[0];save();fest(hit[1],`${hit[0]} minutter`,true)}}
 // Håndball: ett trykk per treningsdag
 const hb=(t=Date.now())=>S.log.find(o=>o.k==="h"&&day(o.t)===day(t));
 function hand(){const now=hb(),w=S.log.filter(o=>o.k==="h"&&wnr(o.t)===wnr(Date.now())).length,got=now?score().p-score(Date.now(),S.log.filter(o=>o!==now)).p:0;
@@ -388,10 +403,10 @@ function hand(){const now=hb(),w=S.log.filter(o=>o.k==="h"&&wnr(o.t)===wnr(Date.
  :`<button class="main wide hbtn" data-do="ball">Ja, jeg var på trening!<small>${STAR}Gir ${HB} poeng</small></button>`}
  <section class="card hb"><p class="plusp">${w}</p><p><b>${w===1?"håndballtrening":"håndballtreninger"} denne uka</b></p><p class="soft">${w?"Hver trening teller på ukesmålet og gjør figuren din sterkere.":"Kryss av etter trening, så teller den på ukesmålet ditt."}</p></section>
  ${goalBox(score().p)}</div>`}
-function logg(){const X=week().flatMap(d=>d.x),st=X.filter(o=>o.k==="s"),km=X.reduce((a,o)=>a+(o.km||0),0),ms=st.reduce((a,o)=>a+(o.ms||0),0);
- $("#head").innerHTML=`<h1>Denne uka</h1>${strip()}<div class="stats"><div><b class="num">${X.length}</b>${X.length===1?"økt":"økter"}</div><div><b class="num">${ms?mins(ms):"0 min"}</b>styrke</div><div><b class="num">${no(km,1)}</b>km jogging</div></div>`;
+function logg(){const X=week().flatMap(d=>d.x),st=X.filter(o=>o.k==="s"),jmin=sumMin(X.filter(o=>o.k==="j")),ms=st.reduce((a,o)=>a+(o.ms||0),0);
+ $("#head").innerHTML=`<h1>Denne uka</h1>${strip()}<div class="stats"><div><b class="num">${X.length}</b>${X.length===1?"økt":"økter"}</div><div><b class="num">${ms?mins(ms):"0 min"}</b>styrke</div><div><b class="num">${jmin}</b>min jogging</div></div>`;
  const L=[...S.log].sort((a,b)=>b.t-a.t);
- $("#view").innerHTML=`<div class="stack">${L.length?L.map(o=>{const s=o.k==="s";if(o.k==="h")return`<section class="card"><p class="soft">${new Date(o.t).toLocaleDateString("nb-NO",{weekday:"long",day:"numeric",month:"long"})}</p><h3>Håndballtrening</h3><div class="row sp" style="margin-top:10px"><span></span><button class="ghost" data-del="${esc(o.id)}">Slett</button></div></section>`;return`<section class="card"><p class="soft">${new Date(o.t).toLocaleDateString("nb-NO",{weekday:"long",day:"numeric",month:"long"})}</p><h3>${s?esc(o.n):"Jogging"}</h3><p>${(s?[o.ms?mins(o.ms):"",`${+o.done} av ${+o.of} sett`]:[o.km?kmt(o.km):"",o.ms?hms(o.ms):"",pace(o.km,o.ms)?pace(o.km,o.ms)+" min per km":""]).filter(Boolean).join(" · ")}</p>${s&&o.x?.length?`<p class="soft">${o.x.map(e=>esc(e.n)+(e.kg?" "+kgt(+e.kg):"")).join(", ")}</p>`:""}<div class="row sp" style="margin-top:10px">${s&&lastIds(o).length?`<button class="main" data-rep="${esc(o.id)}">Gjenta økta</button>`:"<span></span>"}<button class="ghost" data-del="${esc(o.id)}">Slett</button></div></section>`}).join(""):`<h2 style="margin-top:0">Ingen økter ennå</h2><p>Når du har fullført en økt, en joggetur eller en håndballtrening, dukker den opp her.</p><button class="main wide" data-tab="styrke">Velg en økt</button>`}
+ $("#view").innerHTML=`<div class="stack">${L.length?L.map(o=>{const s=o.k==="s";if(o.k==="h")return`<section class="card"><p class="soft">${new Date(o.t).toLocaleDateString("nb-NO",{weekday:"long",day:"numeric",month:"long"})}</p><h3>Håndballtrening</h3><div class="row sp" style="margin-top:10px"><span></span><button class="ghost" data-del="${esc(o.id)}">Slett</button></div></section>`;return`<section class="card"><p class="soft">${new Date(o.t).toLocaleDateString("nb-NO",{weekday:"long",day:"numeric",month:"long"})}</p><h3>${s?esc(o.n):"Jogging"}</h3><p>${(s?[o.ms?mins(o.ms):"",`${+o.done} av ${+o.of} sett`]:[o.ms?hms(o.ms):o.km?no(o.km,1)+" km":"",medal(mnt(o))?medal(mnt(o))[1]+"medalje":""]).filter(Boolean).join(" · ")}</p>${s&&o.x?.length?`<p class="soft">${o.x.map(e=>esc(e.n)+(e.kg?" "+kgt(+e.kg):"")).join(", ")}</p>`:""}<div class="row sp" style="margin-top:10px">${s&&lastIds(o).length?`<button class="main" data-rep="${esc(o.id)}">Gjenta økta</button>`:"<span></span>"}<button class="ghost" data-del="${esc(o.id)}">Slett</button></div></section>`}).join(""):`<h2 style="margin-top:0">Ingen økter ennå</h2><p>Når du har fullført en økt, en joggetur eller en håndballtrening, dukker den opp her.</p><button class="main wide" data-tab="styrke">Velg en økt</button>`}
  <details><summary>Sikkerhetskopi</summary><p class="soft">Øktene ligger bare på denne telefonen. Lagre en kopi hvis du skal bytte telefon.</p><div class="stack" style="margin-top:10px">${top===self?`<button data-do="export">Lagre kopi</button>`:""}<div><label for="imp">Hent inn kopi</label><input id="imp" type="file" accept=".json,application/json" style="margin-top:6px"></div></div></details></div>`}
 function render(){$("#top").className="";$("nav [data-tab=styrke]").lastChild.textContent=HERO[S.hero]?.n||"Min helt";document.querySelectorAll("nav button").forEach(b=>b.dataset.tab===S.tab?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));({styrke,jogg,hand,logg})[S.tab]();bar();if(!saveOK)toast("Kunne ikke lagre på telefonen. Øktene kan bli borte.")}
 const up=()=>{save();render()},refocus=s=>document.querySelector(s)?.focus({preventScroll:true}),shut=()=>$("#dlg").open&&$("#dlg").close();
@@ -420,21 +435,16 @@ const DO={undo(){$("#toast").hidden=true;const f=undoFn;undoFn=null;f?.()},close
  run(){S.run={on:Date.now(),t:Date.now(),ms:0};up();scrollTo(0,0)},
  pause(){const r=R();r.ms=elapsed(r);r.on=0;up()},
  resume(){const r=R();r.on=Date.now();up()},
- stop(){const r=R();r.ms=elapsed(r);r.on=0;r.end=1;up();scrollTo(0,0)},
+ stop(){const ms=Math.min(elapsed(R()),72e5);if(ms<6e4){toast("Løp i minst 1 minutt før du lagrer");return}saveRun(ms)},
+ manual(){open.delete("manuelt");saveRun(jm*6e4)},
  place:findPlace,newplace(){wx.edit=true;wx.msg="";wxShow();$("#pl2")?.focus()},
- keep(){const r=R(),km=jkm,before=jogs(),was=score().p,o={id:uid(),k:"j",t:r?.t||Date.now(),ms:r?.ms||0,km};S.log.push(o);S.run=null;
-  const now=score().p,gain=now-was,tot=sumKm(jogs()),prev=before[before.length-1],best=Math.max(0,...before.map(x=>x.km)),h=HERO[S.hero]?S.hero:"blitz";
-  const fresh2=REISE.filter(x=>sumKm(before)<x[0]&&tot>=x[0]),diff=prev?Math.round((km-prev.km)*10)/10:0;
-  const comp=!prev?"Din første joggetur!":km>best?`Ny rekord! Din lengste tur noen gang.`:diff>0?`${kmt(diff)} lenger enn sist!`:diff<0?`${kmt(-diff)} kortere enn sist. Alle turer teller!`:"Like langt som sist. Stødig!";
-  up();scrollTo(0,0);undoFn=()=>{S.log=S.log.filter(x=>x.id!==o.id);S.run=r;S.tab="jogg";up()};
-  $("#dlg").innerHTML=`${confetti(fresh2.length||km>best?80:40)}<div class="dh win">${hero(h,level(now))}<h2>${fresh2.length?`Du kom fram til ${fresh2[fresh2.length-1][1]}!`:"Godt løpt!"}</h2><p class="plusp">+${kmt(km)}</p><p><b>${comp}</b></p><p class="soft">${gain?`+${gain} poeng`:"Du har allerede fått alle poengene for i dag."} · ${kmt(tot)} totalt</p>${trip(tot)}</div><div class="db stack"><button class="main wide" data-do="close">Ferdig</button><button class="ghost" style="width:100%" data-do="unfin">Angre</button></div>`;$("#dlg").showModal();try{navigator.vibrate?.([120,60,200])}catch{}},
- drop(){const r=R();S.run=null;up();toast("Turen er slettet","Angre",()=>{S.run=r;up()})},
+ drop(){const r=R();S.run=null;up();toast("Turen er avbrutt","Angre",()=>{S.run=r;up()})},
  export(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="treningsappen-kopi.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}};
 document.addEventListener("click",ev=>{if(ev.target===$("#dlg"))return shut();const b=ev.target.closest("button");if(!b)return;const d=b.dataset,A=S.act;
  if(d.do)return DO[d.do]();
  if(d.tab){if(S.tab==="styrke"&&d.tab==="styrke"||A&&!A.t)leave();else home=false;S.tab=d.tab;edit=false;up();scrollTo(0,0)}
  else if(d.hero){S.hero=d.hero;save();shut();render()}
- else if(d.jd||d.jv){jkm=d.jv?+d.jv:Math.max(.5,Math.min(42,jkm+ +d.jd));$("#jk").innerHTML=`${no(jkm,1)}<small>km</small>`}
+ else if(d.jd){jm=Math.max(1,Math.min(120,jm+ +d.jd));$("#jk").innerHTML=`${jm}<small>min</small>`}
  else if(d.open){if(busy())return;const r=S.rout.find(r=>r.id===d.open);more(()=>begin(r.id,r.n,r.x))}
  else if(d.rep){if(busy())return;const o=S.log.find(o=>o.id===d.rep),x=lastIds(o),r=S.rout.find(r=>r.id===o.rid||r.n===o.n);more(()=>begin(r&&r.x.join()===x.join()?r.id:null,o.n,x))}
  else if(d.set){const D=A.sets[d.set]||=[],i=+d.i;D[i]=!D[i];const first=!A.t;if(first)A.t=Date.now();A.last=Date.now();save();
