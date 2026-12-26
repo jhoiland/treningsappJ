@@ -5,7 +5,7 @@ En enkel treningsapp på norsk for styrketrening og jogging.
 - Kryss av sett, lag egne øvelser og økter, og gjenta tidligere økter.
 - Tegninger og korte forklaringer til øvelsene.
 - Kryss av for håndballtrening. Den gir poeng og teller på ukesmålet.
-- Jogging på tid: slå din egen rekord, ta bronse (10 min), sølv (20 min) og gull (30 min), og reis fra Oslo (1 minutt = 5 km).
+- Jogging på tid: slå din egen rekord, ta bronse (15 min), sølv (25 min) og gull (40 min), og reis fra Oslo (1 minutt = 5 km).
 - Værmelding for stedet du skriver inn (Open-Meteo.com, CC BY 4.0, gratis til ikke-kommersiell bruk).
 - Velg en av seks figurer som blir sterkere jo mer du trener. En hel uke uten trening flytter deg ned ett nivå.
 - Ekstra styrkeøkt utover ukesmålet gir 3 bonuspoeng.
