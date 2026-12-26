@@ -341,13 +341,13 @@ const mnt=o=>Math.floor((o.ms||0)/6e4),jogs=()=>S.log.filter(o=>o.k==="j"&&mnt(o
 const PR_MIN=5; // ett minutt jogging flytter deg 5 km på reisen
 const MEDAL=[[15,"Bronse","#d98a4b"],[25,"Sølv","#cfd6e6"],[40,"Gull","#ffd23f"]],CHEER=[[5,"God start!"],[10,"Du er varm nå!"],[15,"Bronse! Sterkt!"],[20,"Du holder ut!"],[25,"Sølv! Rå utholdenhet!"],[30,"Utrolig!"],[35,"Snart gull!"],[40,"Gull! Legendarisk!"]];
 const medal=m=>[...MEDAL].reverse().find(x=>m>=x[0]),disc=(c,t)=>`<svg class="medal" viewBox="0 0 64 64" aria-hidden="true"><path d="M20 4h9l7 20h-10zM44 4h-9l-7 20h10z" fill="#2a3cf0"/><circle cx="32" cy="41" r="19" fill="${c}" stroke="#12142b" stroke-width="3"/><text x="32" y="47" text-anchor="middle" font-size="17" font-weight="800" fill="#12142b">${t}</text></svg>`;
-// Reisen: omtrentlig avstand i luftlinje fra Oslo
-const REISE=[[10,"din første mil"],[35,"Drammen"],[100,"Hamar"],[250,"Gøteborg"],[390,"Trondheim"],[480,"København"],[840,"Berlin"],[1150,"London"],[2000,"Italia"],[3600,"Egypt"],[5900,"New York"],[8400,"Tokyo"],[16000,"Sydney"],[40000,"jorda rundt"]];
+// Reisen: omtrentlig avstand i luftlinje fra Stavanger
+const REISE=[[10,"din første mil"],[55,"Haugesund"],[160,"Bergen"],[300,"Oslo"],[550,"København"],[900,"London"],[1950,"Italia"],[3750,"Egypt"],[5700,"New York"],[8700,"Tokyo"],[16200,"Sydney"],[40000,"jorda rundt"]];
 const where=km=>{let i=REISE.findIndex(r=>km<r[0]);if(i<0)i=REISE.length-1;const[d,n]=REISE[i],passed=REISE.filter(r=>km>=r[0]),part=Math.min(1,km/d),sted=i?n:"din første mil";
  const text=!km?"Første stopp: din første mil. Ut og løp!":part>=1?"Du har løpt jorda rundt. Utrolig!":i===0?`${kmt(d-km)} igjen til din første mil!`:part>=.85?`Nå er du nesten framme i ${n}!`:part>=.6?`Du er godt over halvveis til ${sted}!`:part>=.45?`Nå har du løpt halvveis til ${sted}!`:part>=.22?`Nå har du løpt en fjerdedel av veien til ${sted}!`:`Nå er du på vei mot ${sted}!`;
  return{d,n,part,passed,text,left:Math.max(0,Math.round((d-km)*10)/10)}};
 function trip(km){const w=where(km),goal=w.n==="jorda rundt"?"Jorda rundt":w.n==="din første mil"?"1 mil":w.n;
- return`<div class="trip"><p class="tx">${w.text}</p><div class="road" role="img" aria-label="${Math.round(w.part*100)} prosent av veien"><i style="width:${w.part*100}%"></i><span style="left:${w.part*100}%">${RUN}</span></div><p class="ends"><span>Oslo</span><span>${goal} · ${kmt(w.d)}</span></p><p class="soft">${kmt(w.left)} igjen = ${Math.ceil(w.left/PR_MIN)} minutter jogging. 1 minutt er ${PR_MIN} km på reisen.</p></div>`}
+ return`<div class="trip"><p class="tx">${w.text}</p><div class="road" role="img" aria-label="${Math.round(w.part*100)} prosent av veien"><i style="width:${w.part*100}%"></i><span style="left:${w.part*100}%">${RUN}</span></div><p class="ends"><span>Stavanger</span><span>${goal} · ${kmt(w.d)}</span></p><p class="soft">${kmt(w.left)} igjen = ${Math.ceil(w.left/PR_MIN)} minutter jogging. 1 minutt er ${PR_MIN} km på reisen.</p></div>`}
 const RUN='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="15" cy="4.500" r="1.800"/><path d="M8 9.500l4-2 3 2.500-3 4 3 2.500-1 4.500M15 10l1.500 2H19M11 15l-2 2.500H5"/></svg>';
 // Været, fra Open-Meteo. Bare stedsnavnet du skriver inn, sendes ut.
 let wx={state:""};
