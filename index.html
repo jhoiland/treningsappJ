@@ -365,14 +365,13 @@ const mnt=o=>Math.floor((o.ms||0)/6e4),jogs=()=>S.log.filter(o=>o.k==="j"&&mnt(o
 const MIN_KM=7,reist=min=>Math.round(min/MIN_KM*10)/10; // vanlig joggefart: omtrent 7 minutter per km
 const MEDAL=[[15,"Bronse","#d98a4b"],[25,"Sølv","#cfd6e6"],[40,"Gull","#ffd23f"]],CHEER=[[5,"God start!"],[10,"Du er varm nå!"],[15,"Bronse! Sterkt!"],[20,"Du holder ut!"],[25,"Sølv! Rå utholdenhet!"],[30,"Utrolig!"],[35,"Snart gull!"],[40,"Gull! Legendarisk!"]];
 const medal=m=>[...MEDAL].reverse().find(x=>m>=x[0]),disc=(c,t)=>`<svg class="medal" viewBox="0 0 64 64" aria-hidden="true"><path d="M20 4h9l7 20h-10zM44 4h-9l-7 20h10z" fill="#2a3cf0"/><circle cx="32" cy="41" r="19" fill="${c}" stroke="#12142b" stroke-width="3"/><text x="32" y="47" text-anchor="middle" font-size="17" font-weight="800" fill="#12142b">${t}</text></svg>`;
-// Reisen: omtrentlig avstand i luftlinje fra Stavanger
-const REISE=[[5,"Sverd i fjell"],[13,"Sandnes"],[26,"Preikestolen"],[50,"Kjerag"],[60,"Egersund"],[160,"Bergen"],[290,"Hirtshals"],[300,"Oslo"],[390,"Göteborg"],[500,"Aberdeen"],[550,"København"],[660,"Hamburg"],[740,"Amsterdam"],[900,"London"],[1150,"Paris"],[1950,"Italia"],[3750,"Egypt"],[5700,"New York"],[40000,"jorda rundt"]];
+// Reisen: fra Stavanger og sørover, omtrentlige avstander langs vei og ferge
+const REISE=[[5,"Sverd i fjell"],[15,"Sandnes"],[30,"Bryne"],[75,"Egersund"],[125,"Flekkefjord"],[165,"Farsund"],[200,"Mandal"],[240,"Kristiansand"],[310,"Arendal"],[420,"Larvik"],[510,"Drammen"],[550,"Oslo"],[850,"Göteborg"],[1170,"København"],[1500,"Hamburg"],[1960,"Amsterdam"],[2500,"London"],[2950,"Paris"],[4400,"Italia"],[7500,"Egypt"],[16000,"New York"],[40000,"jorda rundt"]];
 // Flagg og en hilsen på landets språk når du kommer fram til et annet land
 const ruter=(bg,...r)=>`<svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><path fill="${bg}" d="M0 0h30v20H0z"/>${r.map(([c,d])=>`<path fill="${c}" d="${d}"/>`).join("")}</svg>`;
 const kors=(bg,a,b)=>ruter(bg,[a,"M8 0h5v20H8zM0 7.500h30v5H0z"],...b?[[b,"M9.300 0h2.400v20H9.300zM0 8.800h30v2.400H0z"]]:[]),band=(a,b,c)=>ruter(a,[b,"M0 6.700h30v6.600H0z"],[c,"M0 13.300h30V20H0z"]),staaende=(a,b,c)=>ruter(a,[b,"M10 0h10v20H10z"],[c,"M20 0h10v20H20z"]);
-const LAND={"Hirtshals":{l:"Danmark",s:"da-DK",h:"Hej! Godt løbet!",b:"Hei! Godt løpt!",f:kors("#c8102e","#fff")},
+const LAND={"København":{l:"Danmark",s:"da-DK",h:"Hej! Godt løbet!",b:"Hei! Godt løpt!",f:kors("#c8102e","#fff")},
 "Göteborg":{l:"Sverige",s:"sv-SE",h:"Hej! Bra sprunget!",b:"Hei! Bra løpt!",f:kors("#006aa7","#fecc00")},
-"Aberdeen":{l:"Skottland",s:"en-GB",h:"Well done, pal!",b:"Bra gjort, kompis!",f:ruter("#005eb8",["#fff","M0 0h4l26 17v3h-4L0 3zM30 0v3L4 20H0v-3L26 0z"])},
 "Amsterdam":{l:"Nederland",s:"nl-NL",h:"Hoi! Goed gelopen!",b:"Hei! Godt løpt!",f:band("#ae1c28","#fff","#21468b")},
 "Hamburg":{l:"Tyskland",s:"de-DE",h:"Hallo! Gut gelaufen!",b:"Hei! Godt løpt!",f:band("#000","#dd0000","#ffce00")},
 "London":{l:"England",s:"en-GB",h:"Hello! Brilliant running!",b:"Hei! Strålende løping!",f:ruter("#fff",["#cf142b","M12.500 0h5v20h-5zM0 7.500h30v5H0z"])},
@@ -380,14 +379,13 @@ const LAND={"Hirtshals":{l:"Danmark",s:"da-DK",h:"Hej! Godt løbet!",b:"Hei! God
 "Italia":{l:"Italia",s:"it-IT",h:"Ciao! Fantastico!",b:"Hei! Fantastisk!",f:staaende("#009246","#fff","#ce2b37")},
 "Egypt":{l:"Egypt",s:"ar-EG",h:"أحسنت",u:"Uttales «ah-sant»",b:"Bra gjort!",f:ruter("#ce1126",["#fff","M0 6.700h30v6.600H0z"],["#000","M0 13.300h30V20H0z"],["#c09300","M13.500 8.200h3v3.600h-3z"])},
 "New York":{l:"USA",s:"en-US",h:"Hey! Awesome job!",b:"Hei! Kjempebra jobbet!",f:ruter("#fff",["#b22234",[0,2,4,6,8,10,12].map(i=>`M0 ${(i*20/13).toFixed(2)}h30v1.540H0z`).join("")],["#3c3b6e","M0 0h13v10.800H0z"])}};
-LAND["København"]=LAND.Hirtshals;
 const hilsen=n=>{const c=LAND[n];return`<div class="land">${c.f}<p><b>Velkommen til ${c.l}!</b></p><p class="hei" lang="${c.s}">${c.h}</p><p class="soft">${c.u?c.u+" · ":""}Det betyr «${c.b}»</p>${window.speechSynthesis?`<button data-say="${n}">▶ Hør det</button>`:""}</div>`};
 function si(n){const c=LAND[n],u=new SpeechSynthesisUtterance(c.h);u.lang=c.s;u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}
 // Ett flagg per land, låst til du har løpt langt nok
 function flagg(km){const sett=[...new Map(REISE.filter(([,n])=>LAND[n]).reverse().map(([d,n])=>[LAND[n].l,[d,n]])).values()].sort((a,b)=>a[0]-b[0]);
  return`<p class="evoh">Flaggene dine</p><div class="flags">${sett.map(([d,n])=>km>=d?`<button data-land="${n}">${LAND[n].f}<span>${LAND[n].l}</span></button>`:`<div class="laast">${LAND[n].f}<span>${kmt(d)}</span></div>`).join("")}</div>`}
 const where=km=>{let i=REISE.findIndex(r=>km<r[0]);if(i<0)i=REISE.length-1;const[d,n]=REISE[i],passed=REISE.filter(r=>km>=r[0]),part=Math.min(1,km/d);
- const text=!km?"Første stopp: Sverd i fjell. Ut og løp!":part>=1?"Du har løpt jorda rundt. Utrolig!":part>=.85?`Nå er du nesten framme ${["Preikestolen","Kjerag"].includes(n)?"på":n==="Sverd i fjell"?"ved":"i"} ${n}!`:part>=.6?`Du er godt over halvveis til ${n}!`:part>=.45?`Nå har du løpt halvveis til ${n}!`:part>=.22?`Nå har du løpt en fjerdedel av veien til ${n}!`:`Nå er du på vei mot ${n}!`;
+ const text=!km?"Første stopp: Sverd i fjell. Ut og løp!":part>=1?"Du har løpt jorda rundt. Utrolig!":part>=.85?`Nå er du nesten framme ${n==="Sverd i fjell"?"ved":"i"} ${n}!`:part>=.6?`Du er godt over halvveis til ${n}!`:part>=.45?`Nå har du løpt halvveis til ${n}!`:part>=.22?`Nå har du løpt en fjerdedel av veien til ${n}!`:`Nå er du på vei mot ${n}!`;
  return{d,n,part,passed,text,left:Math.max(0,Math.round((d-km)*10)/10)}};
 const tid=m=>m<120?`${m} minutter`:`${Math.round(m/60)} timer`;
 function trip(km){const w=where(km),goal=w.n==="jorda rundt"?"Jorda rundt":w.n;
