@@ -98,9 +98,18 @@ label{font-weight:700;display:block}label+input,label+textarea{margin-top:6px}
 .link{background:none;border:0;padding:0;min-height:0;color:var(--link);text-decoration:underline;font-size:inherit}.soft a{color:var(--link)}
 .dist{display:flex;align-items:center;justify-content:center;gap:16px;margin:10px 0}.dist button{width:64px;height:64px;border-radius:50%;padding:0;font-size:32px;background:var(--in);flex:none}.dist b{font-size:52px;font-weight:800;min-width:150px;line-height:1.1}.dist small{font-size:18px;margin-left:4px}
 .card .chips button{background:var(--in);padding:6px 14px}#akt .main{margin-top:12px}.card .types{justify-content:center;margin-top:10px}.card .types button[aria-pressed=true]{background:var(--acc);color:#fff}.wide small{display:block;font-size:14px;font-weight:700}
-.tx{font-size:20px;font-weight:800;text-align:center;line-height:1.3}.next{text-align:center;font-weight:800;margin-top:6px}.runner svg{width:170px;display:block;margin:auto}.medals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;padding-inline:8px}.medals span{display:block}.medal{width:62px;height:62px;display:block;margin:auto}.medals b{display:block}.win>svg.medal{width:120px;height:120px}.win>svg{width:150px}.win>svg[viewBox="0 0 64 64"]{width:96px}.win h2{font-size:34px}.plusp{font-size:38px;font-weight:800;margin-top:6px}.plusp .star{width:34px;height:34px;vertical-align:-4px}
+.tx{font-size:20px;font-weight:800;text-align:center;line-height:1.3}.next{text-align:center;font-weight:800;margin-top:6px}.runner svg{width:170px;display:block;margin:auto}.medals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;padding-inline:8px}.medals span{display:block}.medal{width:62px;height:62px;display:block;margin:auto}.medals b{display:block}.win>svg.medal{width:96px;height:96px}.win>svg{width:150px}.win>svg[viewBox="0 0 64 64"]{width:96px}.win h2{font-size:34px}.plusp{font-size:38px;font-weight:800;margin-top:6px}.plusp .star{width:34px;height:34px;vertical-align:-4px}
 .tick{animation:pop .4s cubic-bezier(.2,2,.4,1)}
 @keyframes pop{from{transform:scale(.6)}}@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+/* Levende figurer */
+.kar .br{animation:breathe 3s ease-in-out infinite}.kar .ey{transform-origin:80px 61px;animation:blink 4.2s infinite}
+.kar .au{transform-origin:80px 88px;animation:aura 2.4s ease-in-out infinite}.kar .cp{transform-origin:80px 94px;animation:cape 2s ease-in-out infinite}.kar .sp{animation:twinkle 1.6s ease-in-out infinite}
+.kar.cheer .all{animation:jump .7s cubic-bezier(.3,0,.5,1) infinite}.kar.tap .all{animation:jump .45s cubic-bezier(.3,0,.5,1) 3}.av .top>svg{cursor:pointer}
+.kar.run .br{animation:breathe .5s ease-in-out infinite}.kar.run .la,.kar.run .ab{transform-origin:72px 128px;animation:swing .5s ease-in-out infinite alternate}.kar.run .lb,.kar.run .aa{transform-origin:88px 128px;animation:swing .5s ease-in-out -.5s infinite alternate}
+.kar.run .aa{transform-origin:62px 98px}.kar.run .ab{transform-origin:98px 98px}.kar.sleep .br{animation-duration:5s}
+@keyframes breathe{50%{transform:translateY(-3px)}}@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}@keyframes aura{50%{transform:scale(1.08);opacity:.6}}@keyframes cape{50%{transform:scaleX(1.09)}}@keyframes twinkle{50%{opacity:.15}}@keyframes jump{45%{transform:translateY(-14px)}}@keyframes swing{from{transform:rotate(26deg)}to{transform:rotate(-26deg)}}
+.evoh{font-size:14px;font-weight:800;margin-top:12px}.evo{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-top:4px;text-align:center}.evo div{background:#ffffff1f;border-radius:14px;padding:4px 0 2px}.evo .now{background:#fff;color:#12142b}.evo svg{width:100%;display:block}.evo span{font-size:12px;font-weight:800}.evo .locked svg{filter:brightness(0);opacity:.45}.evo .locked{background:#ffffff40}.evo *{animation:none!important}
+@media(prefers-reduced-motion:reduce){.kar *{animation:none!important}}
 @media(prefers-reduced-motion:reduce){.confetti{display:none}.pop,.tick{animation:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
@@ -211,42 +220,50 @@ const RANK=[{p:0,n:"Starter",t:"Alle helter begynner her. Den første økta er d
 {p:120,n:"Superstjerne",t:"Rå innsats! Du gir aldri opp.",g:"skulderplater, glød og store muskler",r:["#9b3df0","#4a1482"]},
 {p:170,n:"Legende",t:"Helt på toppen! Du har vist at du holder ut.",g:"krone og kappe",r:["#c77700","#7a2e00"]}];
 const level=p=>RANK.reduce((a,r,i)=>p>=r.p?i:a,0);
-function hero(id,l,label){const h=HERO[id],o="#12142b",m=l,sw=(h.g?17:20)+m*3.6,ww=(h.g?11:14)+m*.9,aw=(h.g?7:8.5)+m*2.1,lw=11+m*1.4,flex=l>2;
- const limb=(d,w,c)=>`<path d="${d}" fill="none" stroke="${o}" stroke-width="${w+4}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
- const dot=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${o}" stroke-width="2"/>`,shape=(d,c)=>`<path d="${d}" fill="${c}" stroke="${o}" stroke-width="2" stroke-linejoin="round"/>`;
- let back="",out="";
- if(l>=3)back+=`<circle cx="80" cy="80" r="66" fill="#fff" opacity=".12"/><circle cx="80" cy="80" r="50" fill="#fff" opacity=".12"/>`;
- if(l>=4)back+=shape(`M${80-sw} 76L${62-sw} 152Q80 138 ${98+sw} 152L${80+sw} 76Z`,"#ffcc33")+[[20,24],[142,34],[14,112],[146,106]].map(([x,y])=>`<path d="M${x} ${y-8}l2.5 5.500 5.500 2.500-5.500 2.500-2.500 5.500-2.500-5.500-5.500-2.500 5.500-2.500z" fill="#ffe680"/>`).join("");
- if(id==="nova")back+=shape("M96 34C126 34 122 76 108 90C112 68 106 56 92 50Z",h.hair);
- if(id==="vega")back+=dot(56,22,13,h.hair)+dot(104,22,13,h.hair);
- if(id==="flamme")back+=shape("M58 38C46 62 54 80 46 104C68 98 72 78 72 62L96 62C96 76 102 84 112 88C106 66 112 44 100 34Z",h.hair);
+function hero(id,l,label,pose="idle"){const h=HERO[id],o="#12142b",sw=(h.g?19:21)+l*2.6,ww=(h.g?13:15)+l*.6,aw=9+l*1.5,lw=12+l*1.2,run=pose==="run",up=pose==="cheer",zz=pose==="sleep",flex=l>2&&pose==="idle";
+ const limb=(d,w,c)=>`<path d="${d}" fill="none" stroke="${o}" stroke-width="${w+5}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+ const dot=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${o}" stroke-width="2.500"/>`,shape=(d,c)=>`<path d="${d}" fill="${c}" stroke="${o}" stroke-width="2.500" stroke-linejoin="round"/>`,
+  tint=(d,c="#000",a=.18)=>`<path d="${d}" fill="${c}" opacity="${a}"/>`,star=(x,y,r,d)=>`<path class="sp" style="animation-delay:${d}s" d="M${x} ${y-r}Q${x} ${y} ${x+r} ${y}Q${x} ${y} ${x} ${y+r}Q${x} ${y} ${x-r} ${y}Q${x} ${y} ${x} ${y-r}z" fill="#fff3a6"/>`;
+ let back="",legs="",body="",head="";
+ if(l>=3)back+=`<g class="au"><circle cx="80" cy="88" r="76" fill="#fff" opacity=".12"/><circle cx="80" cy="88" r="58" fill="#ffe680" opacity=".2"/></g>`;
+ if(l>=4)back+=`<g class="cp">${shape(`M${80-sw} 94L22 168Q52 158 80 170Q108 158 138 168L${80+sw} 94Z`,"#e8233f")}${tint(`M80 96L80 170Q108 158 138 168L${80+sw} 94Z`)}</g>`;
+ if(l>=2)back+=star(16,40,9,0)+star(146,58,7,.5)+star(20,122,6,1);if(l>=4)back+=star(142,126,9,.3)+star(134,18,6,.8);
  // bein og sko
- for(const k of[-1,1]){out+=limb(`M${80+k*ww*.55} 118L${80+k*(ww*.55+5)} 148L${80+k*(ww*.55+7)} 172`,lw,"#2a2e47")+shape(`M${80+k*(ww*.55+7)-9} 170h18q4 8 0 11h-18q-4-4 0-11z`,l>=2?h.c:"#e9ebf5")}
+ for(const k of[-1,1]){const x=80+k*ww*.6,f=x+k*4;legs+=`<g class="${k<0?"la":"lb"}">${limb(`M${x} 128L${x+k*2} 147L${f} 165`,lw,"#2b3052")}${shape(`M${f-11} 163q11-5 22 0q6 6 3 13h-28q-3-7 3-13z`,l>=2?h.c:"#f4f5fb")}<path d="M${f-10} 172h20" stroke="${o}" stroke-width="2" opacity=".35"/></g>`}
  // overkropp
- out+=limb("M80 62V74",10+m*2,h.skin)+shape(`M${80-sw} 76Q80 66 ${80+sw} 76L${80+ww} 116Q80 122 ${80-ww} 116Z`,h.c)+shape(`M${80-ww-1} 112h${2*ww+2}v9q-${ww+1} 5-${2*ww+2} 0z`,l>=2?"#ffcc33":o);
- if(l>=2)out+=`<path d="M${80-sw*.65} 88Q${80-sw*.3} 96 79 89M81 89Q${80+sw*.3} 96 ${80+sw*.65} 88M80 92v18M73 99h14M74 106h12" fill="none" stroke="${o}" stroke-width="1.8" stroke-linecap="round" opacity=".5"/>`;
- out+=`<path d="M84 76l-9 13h7l-4 11 12-15h-7l5-9z" fill="#fff" opacity="${l>=2?0:.9}"/>`;
- // armer: henger ned først, spenner biceps fra nivå 4
- for(const k of[-1,1]){const X=x=>80+k*x,S=sw-1,E=flex?[X(S+17),82]:[X(S+7+m),103],H=flex?[X(S+12),54]:[X(S+8+m),128];
-  out+=limb(`M${X(S)} 80L${E}L${H}`,aw,h.skin);
-  if(flex)out+=`<ellipse cx="${X(S+8)}" cy="${80-aw*.25}" rx="${7+m}" ry="${aw*.72}" fill="${h.skin}"/><path d="M${X(S+1)} ${78-aw*.7}q${k*8} -${3+m} ${k*14} 1" fill="none" stroke="${o}" stroke-width="2" stroke-linecap="round"/>`;
-  out+=limb(`M${X(S-1)} 79l${k*4} ${flex?1:6}`,aw+2,h.c);
-  if(l>=1)out+=dot(flex?X(S+13):H[0],flex?64:119,aw*.55,"#fff");
-  out+=dot(H[0],H[1],aw*.62+1,l>=2?o:h.skin);
-  if(l>=3)out+=shape(`M${X(S-10)} 76Q${X(S)} 62 ${X(S+10)} 78L${X(S+1)} 84Z`,"#ffcc33")}
- // hode
- out+=dot(80,44,23,h.skin);
- const eyes=`<ellipse cx="71.500" cy="46" rx="3" ry="4" fill="${o}"/><ellipse cx="88.500" cy="46" rx="3" ry="4" fill="${o}"/><circle cx="72.500" cy="44.500" r="1.2" fill="#fff"/><circle cx="89.500" cy="44.500" r="1.2" fill="#fff"/><path d="M66 ${l>=2?38:37}l11 ${l>=2?2:0}M94 ${l>=2?38:37}l-11 ${l>=2?2:0}" stroke="${o}" stroke-width="2.6" stroke-linecap="round"/>`;
- const mouth=`<path d="M73 56q7 ${l>=1?7:3} 14 0" fill="${l>=3?"#fff":"none"}" stroke="${o}" stroke-width="2.2" stroke-linecap="round"/>`;
- out+=eyes+mouth;
- if(id==="blitz")out+=shape("M56 38Q56 16 80 16Q106 16 104 38Q80 28 56 38Z",h.c)+shape("M96 30q20-2 24 8q-14 2-24-1z",h.c)+`<path d="M82 20l-7 9h5l-3 7 9-10h-5l3-6z" fill="#fff"/>`;
- if(id==="frost")out+=shape("M56 42L52 22L66 26L68 8L80 21L94 6L95 24L110 20L104 42Q94 30 80 32Q66 30 56 42Z",h.hair)+shape("M60 41h40v8q-10 5-18-1h-4q-8 6-18 1z","#35e0ff99");
- if(id==="skygge")out+=shape("M50 52Q46 14 80 14Q114 14 110 52L103 68Q108 30 80 28Q52 30 57 68Z",h.c)+shape("M59 51Q80 57 101 51Q99 68 80 69Q61 68 59 51Z","#23263b")+`<path d="M70 58h20" stroke="#ff4d5e" stroke-width="2.500" stroke-linecap="round"/>`;
- if(id==="nova")out+=shape("M56 46Q50 18 80 18Q108 18 105 46Q98 34 90 31Q78 42 56 46Z",h.hair)+dot(101,32,5,"#35e0ff");
- if(id==="vega")out+=shape("M57 42Q56 20 80 20Q104 20 103 42Q92 30 80 33Q68 30 57 42Z",h.hair)+`<path d="M55 44Q55 14 80 14Q105 14 105 44" fill="none" stroke="#35e0ff" stroke-width="4"/>`+shape("M50 38h9v17h-9z","#35e0ff")+shape("M101 38h9v17h-9z","#35e0ff");
- if(id==="flamme")out+=shape("M56 44Q52 18 80 18Q108 18 104 44Q96 28 72 32Q68 40 56 44Z",h.hair)+dot(71,27,7,"#ffcc33")+dot(89,27,7,"#ffcc33")+`<path d="M78 27h4" stroke="${o}" stroke-width="3"/>`;
- if(l>=4)out+=shape("M65 15L62 -1L72 7L80 -5L88 7L98 -1L95 15Z","#ffd84d");
- return`<svg viewBox="0 -8 160 192" ${label?`role="img" aria-label="${label}"`:'aria-hidden="true"'}>${back}${out}</svg>`}
+ const torso=`M${80-sw} 98Q${80-sw+2} 88 80 88Q${80+sw-2} 88 ${80+sw} 98L${80+ww} 131Q80 138 ${80-ww} 131Z`;
+ body+=shape(torso,h.c)+tint(`M84 89Q${80+sw-2} 88 ${80+sw} 98L${80+ww} 131Q90 135 84 135Z`)+tint(`M${80-sw+4} 98Q${80-sw+8} 92 ${80-6} 92L${80-ww+2} 114Z`,"#fff",.25)
+  +shape(`M${80-ww-1} 126h${2*ww+2}v8q-${ww+1} 6-${2*ww+2} 0z`,l>=2?"#ffcc33":o)+(l>=2?`<rect x="74" y="126" width="12" height="10" rx="2" fill="#fff" stroke="${o}" stroke-width="2"/>`:"")+shape("M84 99l-11 14h8l-4 12 13-17h-8l5-9z","#fff");
+ // armer
+ for(const k of[-1,1]){const X=x=>80+k*x,S=sw-3,E=up?[X(S+17),84]:flex?[X(S+19),100]:run?[X(S+10),108]:[X(S+9+l),113],H=up?[X(S+19),58]:flex?[X(S+15),76]:run?[X(S+18),96]:[X(S+11+l),131];
+  let a=limb(`M${X(S)} 98L${E}L${H}`,aw,h.skin)+limb(`M${X(S)} 98L${(X(S)+E[0])/2} ${(98+E[1])/2}`,aw+2,h.c);
+  if(flex)a+=`<ellipse cx="${X(S+10)}" cy="${97-aw*.3}" rx="${6+l}" ry="${aw*.6}" fill="${h.skin}" stroke="${o}" stroke-width="2.500"/>`;
+  if(l>=1)a+=limb(`M${(E[0]+H[0]*2)/3} ${(E[1]+H[1]*2)/3}l0 .1`,aw+1,"#fff");
+  a+=dot(H[0],H[1],aw*.65+1.5,l>=2?"#2b3052":h.skin);
+  if(l>=3)a+=shape(`M${X(S-10)} 96Q${X(S+2)} 80 ${X(S+13)} 99L${X(S+1)} 105Z`,"#ffcc33");
+  body+=`<g class="${k<0?"aa":"ab"}">${a}</g>`}
+ // hår bak hodet
+ if(id==="nova")head+=shape("M106 36C146 30 148 84 126 108C130 84 120 72 106 66Z",h.hair);
+ if(id==="vega")head+=dot(47,24,17,h.hair)+dot(113,24,17,h.hair);
+ if(id==="flamme")head+=shape("M50 44C28 66 38 94 26 118C56 112 62 92 62 76L98 76C98 92 104 112 136 116C122 92 132 62 110 44Z",h.hair);
+ if(id==="skygge")head+=shape("M42 72Q30 10 80 10Q130 10 118 72L106 94L54 94Z",h.c);
+ // hode og ansikt
+ head+=dot(47,62,7,h.skin)+dot(113,62,7,h.skin)+dot(80,56,34,h.skin)+tint("M100 29Q118 46 112 68Q105 86 86 89Q104 74 106 58Q108 42 100 29Z","#000",.1);
+ const eye=x=>`<ellipse cx="${x}" cy="60" rx="8" ry="10" fill="#fff" stroke="${o}" stroke-width="2"/><circle cx="${x}" cy="62" r="6" fill="${h.g?h.c:"#2f6fd6"}"/><circle cx="${x}" cy="62.500" r="3.200" fill="${o}"/><circle cx="${x+2.5}" cy="58.500" r="2.400" fill="#fff"/>`+(h.g?`<path d="M${x-8} 54q8-8 16 0" fill="none" stroke="${o}" stroke-width="3" stroke-linecap="round"/>`:"");
+ head+=zz?`<path d="M60 61q7 6 14 0M86 61q7 6 14 0" fill="none" stroke="${o}" stroke-width="3" stroke-linecap="round"/>`:`<g class="ey">${eye(67)}${eye(93)}</g>`;
+ head+=`<path d="M58 ${l>=2?44:45}l16 ${l>=2?3:-1}M102 ${l>=2?44:45}l-16 ${l>=2?3:-1}" stroke="${o}" stroke-width="3" stroke-linecap="round"/><ellipse cx="55" cy="73" rx="6" ry="4" fill="#ff5c7a" opacity=".35"/><ellipse cx="105" cy="73" rx="6" ry="4" fill="#ff5c7a" opacity=".35"/>`;
+ head+=up||run?shape("M69 75Q80 79 91 75Q89 88 80 88Q71 88 69 75Z","#7a1f33")+`<path d="M74 84q6-4 12 0q-6 5-12 0z" fill="#ff7d92"/>`:zz?dot(80,79,3,"#7a1f33"):`<path d="M71 76q9 ${l>=1?10:6} 18 0" fill="${l>=3?"#fff":"none"}" stroke="${o}" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"/>`;
+ if(id==="blitz")head+=shape("M45 46Q44 13 80 13Q116 13 115 46Q80 30 45 46Z",h.c)+shape("M104 34q30-6 36 10q-18 5-37-2z",h.c)+tint("M80 13Q116 13 115 46Q104 40 92 38Q96 22 80 13Z")+`<path d="M82 17l-9 12h7l-3 9 11-13h-7l3-8z" fill="#fff"/>`+shape("M46 46q2 10 9 14q-2-9 3-18z",h.hair);
+ if(id==="frost")head+=shape("M45 50L38 22L56 28L58 4L75 19L93 -1L97 21L120 12L115 50Q102 34 80 36Q60 34 45 50Z",h.hair)+shape("M50 32q30-9 60 0v10q-16 7-27-2h-6q-11 9-27 2z","#35e0ff")+`<path d="M56 34l12-3M90 33l8 1" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`;
+ if(id==="skygge")head+=shape("M42 72Q30 10 80 10Q130 10 118 72L108 82Q116 34 80 33Q44 34 52 82Z",h.c)+shape("M49 70Q80 80 111 70Q108 93 80 94Q52 93 49 70Z","#23263b")+`<path d="M68 82h24" stroke="#ff4d5e" stroke-width="3.500" stroke-linecap="round"/>`;
+ if(id==="nova")head+=shape("M45 58Q36 15 82 16Q120 16 115 56Q108 40 97 36Q82 54 45 58Z",h.hair)+tint("M56 30q14-12 34-9q-20 2-30 16z","#fff",.5)+dot(110,37,7,"#35e0ff");
+ if(id==="vega")head+=shape("M47 46Q44 18 80 18Q116 18 113 46Q98 30 80 35Q62 30 47 46Z",h.hair)+`<path d="M44 58Q40 11 80 11Q120 11 116 58" fill="none" stroke="${o}" stroke-width="8"/><path d="M44 58Q40 11 80 11Q120 11 116 58" fill="none" stroke="#35e0ff" stroke-width="4"/>`+shape("M37 50h12v24h-12q-5-12 0-24z","#35e0ff")+shape("M111 50h12q5 12 0 24h-12z","#35e0ff");
+ if(id==="flamme")head+=shape("M45 56Q38 15 80 16Q122 15 115 56Q104 34 74 36Q68 52 45 56Z",h.hair)+tint("M54 32q12-13 30-11q-18 3-27 17z","#fff",.45)+dot(68,26,8,"#ffcc33")+dot(92,26,8,"#ffcc33")+`<path d="M76 26h8" stroke="${o}" stroke-width="3"/>`;
+ if(l>=4)head+=shape("M62 17L57 -5L70 5L80 -9L90 5L103 -5L98 17Z","#ffd84d")+dot(80,7,3.5,"#e8233f");
+ if(zz)head+=`<g class="sp" fill="#fff" font-weight="800" font-family="sans-serif"><text x="122" y="30" font-size="22">Z</text><text x="140" y="12" font-size="15">z</text></g>`;
+ return`<svg class="kar ${pose}" viewBox="0 -12 160 196" ${label?`role="img" aria-label="${label}"`:'aria-hidden="true"'}><ellipse cx="80" cy="178" rx="${34+l*3}" ry="5" fill="#000" opacity=".22"/><g class="all">${back}${legs}<g class="br">${body}<g>${head}</g></g></g></svg>`}
+// Utviklingen: figuren på alle fem nivåer. De du ikke har nådd, er skygger.
+const evo=(id,l)=>`<p class="evoh">Utviklingen din</p><div class="evo">${RANK.map((r,i)=>`<div class="${i>l?"locked":i===l?"now":""}">${hero(id,i,`${r.n}${i>l?", ikke låst opp ennå":""}`)}<span>${i>l?r.p+" p":"✓"}</span></div>`).join("")}</div>`;
 // Poeng 0–200: hver trening gir 1, 2 eller 3 poeng, høyst 7 per dag.
 // Ekstra styrkeøkt utover ukesmålet gir 3 i bonus. En hel uke uten trening flytter deg ned ett nivå.
 const ACT={walk:{n:"Spasertur",m:[30,60]},bike:{n:"Sykkeltur",m:[20,40,60]},other:{n:"Annen aktivitet",m:[20,40,60]}},FULL="Full pott i dag!";
@@ -272,7 +289,7 @@ const rules=`<p>Hver trening gir <b>1, 2 eller 3 poeng</b>.</p><ul class="rules"
 let festT;
 const confetti=n=>`<div class="confetti" aria-hidden="true">${Array.from({length:n},(_,i)=>`<i style="left:${Math.random()*100}%;animation-delay:${(Math.random()*.5).toFixed(2)}s;background:${["#ffd23f","#ff4d8d","#35e0ff","#7dff9b","#ff7a1a"][i%5]}"></i>`).join("")}</div>`;
 function fest(title,text,big){clearTimeout(festT);const h=HERO[S.hero]?S.hero:"blitz",e=$("#fest");
- e.innerHTML=`${confetti(big?70:28)}<div class="pop ${big?"stor":""}">${big?hero(h,level(score().p)):STAR}<b>${title}</b><span>${text}</span></div>`;e.hidden=false;
+ e.innerHTML=`${confetti(big?70:28)}<div class="pop ${big?"stor":""}">${big?hero(h,level(score().p),"","cheer"):STAR}<b>${title}</b><span>${text}</span></div>`;e.hidden=false;
  try{navigator.vibrate?.(big?[120,60,200]:100)}catch{}festT=setTimeout(()=>{e.hidden=true},big?3000:2000)}
 const cheer=()=>["Supert!","Rått!","Kjempebra!","Sterkt jobbet!","Du klarte det!"][Math.random()*5|0];
 // Ukesstreak: uker på rad der ukesmålet er nådd. Uka du er i, bryter den ikke før den er over.
@@ -297,9 +314,9 @@ function goalBox(p){const l=level(p),N=RANK[l+1],h=HERO[S.hero]||HERO.blitz;if(!
  const igjen=N.p-p,near=(p-RANK[l].p)/(N.p-RANK[l].p)>=.5;
  return`<div class="nxt">${near?`<em>Nå nærmer du deg «${N.n}»!</em>`:""}<b>${STAR}${igjen} poeng til nivå «${N.n}»</b><span>Da får ${h.n} ${N.g}!</span></div>`}
 function card(){if(!HERO[S.hero])return`<section class="card"><h2>Velg karakteren din</h2><p class="soft" style="margin:4px 0 12px">Den blir sterkere jo mer du trener.</p>${picks()}</section>`;
- const{p,started,thisWeek,missed}=score(),l=level(p),R=RANK[l],N=RANK[l+1],h=HERO[S.hero],T=totals();
- const msg=!started?"Fullfør en øvelse og trykk Fullfør for å få de første poengene.":!thisWeek&&missed?"Du gikk ned fordi det gikk en hel uke uten trening. En økt får deg i gang igjen!":!thisWeek&&p>0?"Tren minst én gang før søndag er over, ellers går du ned et nivå.":"";
- return`<section class="av" style="--r1:${R.r[0]};--r2:${R.r[1]}" aria-label="Karakteren din">${streakRow()}<div class="top">${hero(S.hero,l,`${h.n}, nivå ${l+1}`)}<div class="info"><span class="tag">Nivå ${l+1} av ${RANK.length}</span><h2>${h.n}</h2><p><b>${R.n}</b></p><p class="pts num">${p}<small>poeng</small></p></div></div><p class="motto">${R.t}</p><div class="bar" role="progressbar" aria-label="Fram til neste nivå" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${N?Math.round((p-R.p)/(N.p-R.p)*100):100}"><i style="width:${N?(p-R.p)/(N.p-R.p)*100:100}%"></i></div>${goalBox(p)}${msg?`<p class="msg">${msg}</p>`:""}<details data-ex="profil" ${open.has("profil")?"open":""}><summary>Mer om profilen</summary><div class="stats"><div><b class="num">${T.days}</b>${T.days===1?"dag":"dager"} trent</div><div><b class="num">${T.ses}</b>${T.ses===1?"økt":"økter"}</div><div><b class="num">${T.ex}</b>${T.ex===1?"øvelse":"øvelser"}</div></div><details data-ex="regler" ${open.has("regler")?"open":""}><summary>Slik får du poeng</summary>${rules}<p><b>Nivåene</b></p><ul class="rules">${RANK.map((r,i)=>`<li${i===l?' style="font-weight:800"':""}>${r.n}: fra ${r.p} poeng${i===l?" (du er her)":""}</li>`).join("")}</ul></details><p class="goal"><b>Ukesmål: ${S.goal||2} treninger</b>1 trening = styrke med minst 1 ferdig øvelse, jogging i 5 minutter, håndball, eller sykkel og annen aktivitet i 20 minutter. Spaserturer gir poeng, men teller ikke her.</p><div class="acts"><button data-do="goal">Bytt ukesmål</button><button data-do="hero">Bytt karakter</button></div></details></section>`}
+ const{p,started,thisWeek,missed}=score(),l=level(p),R=RANK[l],N=RANK[l+1],h=HERO[S.hero],T=totals(),asleep=streak().idle>7;
+ const msg=asleep?`${h.n} har sovnet. Tren for å vekke ${h.n}!`:!started?"Fullfør en øvelse og trykk Fullfør for å få de første poengene.":!thisWeek&&missed?"Du gikk ned fordi det gikk en hel uke uten trening. En økt får deg i gang igjen!":!thisWeek&&p>0?"Tren minst én gang før søndag er over, ellers går du ned et nivå.":"";
+ return`<section class="av" style="--r1:${R.r[0]};--r2:${R.r[1]}" aria-label="Karakteren din">${streakRow()}<div class="top">${hero(S.hero,l,`${h.n}, nivå ${l+1}`,asleep?"sleep":"idle")}<div class="info"><span class="tag">Nivå ${l+1} av ${RANK.length}</span><h2>${h.n}</h2><p><b>${R.n}</b></p><p class="pts num">${p}<small>poeng</small></p></div></div><p class="motto">${R.t}</p><div class="bar" role="progressbar" aria-label="Fram til neste nivå" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${N?Math.round((p-R.p)/(N.p-R.p)*100):100}"><i style="width:${N?(p-R.p)/(N.p-R.p)*100:100}%"></i></div>${goalBox(p)}${msg?`<p class="msg">${msg}</p>`:""}${evo(S.hero,l)}<details data-ex="profil" ${open.has("profil")?"open":""}><summary>Mer om profilen</summary><div class="stats"><div><b class="num">${T.days}</b>${T.days===1?"dag":"dager"} trent</div><div><b class="num">${T.ses}</b>${T.ses===1?"økt":"økter"}</div><div><b class="num">${T.ex}</b>${T.ex===1?"øvelse":"øvelser"}</div></div><details data-ex="regler" ${open.has("regler")?"open":""}><summary>Slik får du poeng</summary>${rules}<p><b>Nivåene</b></p><ul class="rules">${RANK.map((r,i)=>`<li${i===l?' style="font-weight:800"':""}>${r.n}: fra ${r.p} poeng${i===l?" (du er her)":""}</li>`).join("")}</ul></details><p class="goal"><b>Ukesmål: ${S.goal||2} treninger</b>1 trening = styrke med minst 1 ferdig øvelse, jogging i 5 minutter, håndball, eller sykkel og annen aktivitet i 20 minutter. Spaserturer gir poeng, men teller ikke her.</p><div class="acts"><button data-do="goal">Bytt ukesmål</button><button data-do="hero">Bytt karakter</button></div></details></section>`}
 // Ukesmålet er nådd: det er lov å trene mer, men vi spør først
 let next=null;
 function more(go){const t=streak();if(t.done<t.goal)return go();next=go;const full=score().today>=DAG;
@@ -378,7 +395,7 @@ let jm=10;
 const nextMedal=m=>MEDAL.find(x=>m<x[0]);
 function jogg(){const r=R(),l=jogs(),tot=sumMin(l),km=tot*PR_MIN,best=Math.max(0,...l.map(mnt));
  if(r){const h=HERO[S.hero]?S.hero:"blitz";$("#head").innerHTML=`<h1 style="text-align:center;font-size:24px;margin-bottom:12px">${r.on?"Du er i gang!":"Pause"}</h1><div class="big num" id="clk">${hms(elapsed(r))}</div><p class="next" id="nx"></p><div class="bar"><i id="jb"></i></div>`;
-  $("#view").innerHTML=`<div class="stack"><div class="row sp"><button class="wide" data-do="${r.on?"pause":"resume"}">${r.on?"Pause":"Fortsett"}</button><button class="main wide" data-do="stop">Jeg er ferdig</button></div><div class="runner">${hero(h,level(score().p))}</div><p class="tip" style="text-align:center">Klarer du å snakke mens du løper? Da er farten passe. Gåpauser er lov!</p><button class="ghost" style="width:100%" data-do="drop">Avbryt turen</button></div>`;return tick()}
+  $("#view").innerHTML=`<div class="stack"><div class="row sp"><button class="wide" data-do="${r.on?"pause":"resume"}">${r.on?"Pause":"Fortsett"}</button><button class="main wide" data-do="stop">Jeg er ferdig</button></div><div class="runner">${hero(h,level(score().p),"",r.on?"run":"idle")}</div><p class="tip" style="text-align:center">Klarer du å snakke mens du løper? Da er farten passe. Gåpauser er lov!</p><button class="ghost" style="width:100%" data-do="drop">Avbryt turen</button></div>`;return tick()}
  const count=MEDAL.map(x=>l.filter(o=>medal(mnt(o))===x).length);
  $("#head").innerHTML=`<h1>Klar for en joggetur?</h1><div class="stats"><div><b class="num">${tot}</b>min totalt</div><div><b class="num">${l.length}</b>${l.length===1?"tur":"turer"}</div><div><b class="num">${best}</b>min rekord</div></div>`;
  $("#view").innerHTML=`<div class="stack"><p class="tx">${best?`Rekorden din er ${best} minutter. Klarer du ${best+1}?`:"10 minutter er bedre enn ingenting. Sett din første rekord!"}</p><button class="main wide hbtn" data-do="go">Start joggetur<small>${STAR}Du får poeng etter 5 minutter</small></button>
@@ -392,7 +409,7 @@ function saveRun(ms){const r=R(),before=jogs(),was=score().p,o={id:uid(),k:"j",t
  const comp=!prev?"Din første joggetur!":m>best?"Ny rekord! Så lenge har du aldri holdt ut.":diff>0?`${min(diff)} lenger enn sist!`:diff<0?`${min(-diff)} kortere enn sist. Alle turer teller!`:"Like lenge som sist. Stødig!";
  up();scrollTo(0,0);undoFn=()=>{S.log=S.log.filter(x=>x.id!==o.id);S.run=r;S.tab="jogg";up()};
  $("#fest").hidden=true;
- $("#dlg").innerHTML=`${confetti(md||m>best?80:40)}<div class="dh win">${md?disc(md[2],md[0]):hero(h,level(now))}<h2>${md?`${md[1]}medalje!`:"Godt løpt!"}</h2><p class="plusp">${min(m)}</p><p><b>${comp}</b></p><p class="soft">${gain?`+${gain} poeng`:m<5?"Poeng får du fra 5 minutter.":FULL}${nm?` · ${nm[1].toLowerCase()} ved ${nm[0]} min`:""}</p>${fresh2.length?`<p><b>Du kom fram til ${fresh2[fresh2.length-1][1]}!</b></p>`:""}${trip(km)}</div><div class="db stack"><button class="main wide" data-do="close">Ferdig</button><button class="ghost" style="width:100%" data-do="unfin">Angre</button></div>`;$("#dlg").showModal();try{navigator.vibrate?.([120,60,200])}catch{}}
+ $("#dlg").innerHTML=`${confetti(md||m>best?80:40)}<div class="dh win">${md?disc(md[2],md[0]):""}${hero(h,level(now),"","cheer")}<h2>${md?`${md[1]}medalje!`:"Godt løpt!"}</h2><p class="plusp">${min(m)}</p><p><b>${comp}</b></p><p class="soft">${gain?`+${gain} poeng`:m<5?"Poeng får du fra 5 minutter.":FULL}${nm?` · ${nm[1].toLowerCase()} ved ${nm[0]} min`:""}</p>${fresh2.length?`<p><b>Du kom fram til ${fresh2[fresh2.length-1][1]}!</b></p>`:""}${trip(km)}</div><div class="db stack"><button class="main wide" data-do="close">Ferdig</button><button class="ghost" style="width:100%" data-do="unfin">Angre</button></div>`;$("#dlg").showModal();try{navigator.vibrate?.([120,60,200])}catch{}}
 function tick(){if(restEnd){const l=restEnd-Date.now(),e=$("#rs");if(l<=0){restEnd=0;bar();toast("Pausen er over. Neste sett!","",null,4000);try{navigator.vibrate?.(200)}catch{}}else if(e)e.textContent=hms(l+999)}
  const c=$(".sclk");if(c&&S.act)c.textContent=S.act.t?hms(Date.now()-S.act.t):"";
  const r=R();if(S.tab!=="jogg"||!r||!$("#clk"))return;const ms=elapsed(r),sec=ms/1000,rec=Math.max(0,...jogs().map(mnt)),goals=[...new Set([...CHEER.map(x=>x[0]),...(rec?[rec+1]:[])])].sort((a,b)=>a-b),nx=goals.find(g=>sec<g*60),prev=Math.max(0,...goals.filter(g=>g*60<=sec));
@@ -402,7 +419,7 @@ function tick(){if(restEnd){const l=restEnd-Date.now(),e=$("#rs");if(l<=0){restE
 // Aktivitet: håndball med ett trykk, og alt annet du har gjort
 const hb=(t=Date.now())=>S.log.find(o=>o.k==="h"&&day(o.t)===day(t));
 let at="walk",am=30;
-const akt=()=>{const p=worth({k:"a",a:at,min:am}),m=ACT[at].m[0];return`<p><b>Noe annet?</b></p><div class="chips types">${Object.entries(ACT).map(([k,v])=>`<button data-at="${k}" aria-pressed="${k===at}">${v.n}</button>`).join("")}</div><div class="dist"><button data-am="-10" aria-label="Færre minutter">−</button><b class="num">${am}<small>min</small></b><button data-am="10" aria-label="Flere minutter">+</button></div><p class="soft">${at==="other"?"Svømming, ski, fotball, trampoline …":at==="bike"?"Sykkel til skolen teller også.":"Gå tur med hunden, til skolen eller i skogen."}</p><button class="main wide" data-do="act">Lagre<small>${p?`${STAR}Gir ${p} poeng`:`Poeng fra ${m} minutter`}</small></button>`};
+const akt=()=>{const p=worth({k:"a",a:at,min:am}),m=ACT[at].m[0];return`<p><b>Noe annet?</b></p><div class="chips types">${Object.entries(ACT).map(([k,v])=>`<button data-at="${k}" aria-pressed="${k===at}">${v.n}</button>`).join("")}</div><div class="dist"><button data-am="-10" aria-label="Færre minutter">−</button><b class="num">${am}<small>min</small></b><button data-am="10" aria-label="Flere minutter">+</button></div><p class="soft">${at==="other"?"Svømming, ski, fotball, trampoline …":at==="bike"?"Sykkel til skolen teller også.":"Gå til butikken, til skolen eller i skogen."}</p><button class="main wide" data-do="act">Lagre<small>${p?`${STAR}Gir ${p} poeng`:`Poeng fra ${m} minutter`}</small></button>`};
 function hand(){const now=hb(),w=S.log.filter(o=>o.k==="h"&&wnr(o.t)===wnr(Date.now())).length,today=S.log.filter(o=>o.k==="a"&&day(o.t)===day(Date.now()));
  $("#head").innerHTML=`<h1>Hva har du gjort i dag?</h1>${strip()}`;
  $("#view").innerHTML=`<div class="stack">${now?`<section class="card hb"><p class="plusp">✓ Håndball</p><p><b>Registrert i dag. Godt spilt!</b></p><button class="ghost" data-do="unball">Angre, jeg var ikke på trening</button></section>`
@@ -437,7 +454,7 @@ const DO={undo(){$("#toast").hidden=true;const f=undoFn;undoFn=null;f?.()},close
   const o=entry(),was=score().p;S.log.push(o);const now=score(),gain=now.p-was,up2=level(now.p)>level(was),h=HERO[S.hero]?S.hero:"blitz",f=full(o),w=worth(o);S.act=null;home=false;edit=false;undoFn=()=>{S.log=S.log.filter(q=>q.id!==o.id);S.act=A;home=false;up()};up();scrollTo(0,0);
   const extra=now.bonus.has(o.id)?EKSTRA:0,why=((!w?"Gjør alle settene i en øvelse for å få poeng neste gang.":gain-extra<w&&now.today>=DAG?FULL:`${w===3?"Hele økta":f+(f===1?" øvelse":" øvelser")} = ${w} poeng`)+(extra?` · ekstra styrke = +${extra}`:""));
   clearTimeout(festT);$("#fest").hidden=true;
-  $("#dlg").innerHTML=`${confetti(a>=b?80:40)}<div class="dh win">${hero(h,level(now.p))}<h2>${up2?"Nivå opp!":a>=b?"Helt rå!":"Bra jobba!"}</h2>${up2?`<p><b>Du er nå ${RANK[level(now.p)].n}</b></p><p>${RANK[level(now.p)].t}</p>`:""}<p class="plusp">${STAR}+${gain} poeng</p><p class="soft">${why}</p>${goalBox(now.p)}<div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0 6px"><div><b class="num">${hms(o.ms)}</b>trent</div><div><b class="num">${a} av ${b}</b>sett</div></div></div><div class="db stack"><button class="main wide" data-do="close">Ferdig</button><button class="ghost" style="width:100%" data-do="unfin">Angre, jeg er ikke ferdig</button></div>`;$("#dlg").showModal();try{navigator.vibrate?.([150,80,250])}catch{}},
+  $("#dlg").innerHTML=`${confetti(a>=b?80:40)}<div class="dh win">${hero(h,level(now.p),"","cheer")}<h2>${up2?"Nivå opp!":a>=b?"Helt rå!":"Bra jobba!"}</h2>${up2?`<p><b>Du er nå ${RANK[level(now.p)].n}</b></p><p>${RANK[level(now.p)].t}</p>`:""}<p class="plusp">${STAR}+${gain} poeng</p><p class="soft">${why}</p>${goalBox(now.p)}<div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0 6px"><div><b class="num">${hms(o.ms)}</b>trent</div><div><b class="num">${a} av ${b}</b>sett</div></div></div><div class="db stack"><button class="main wide" data-do="close">Ferdig</button><button class="ghost" style="width:100%" data-do="unfin">Angre, jeg er ikke ferdig</button></div>`;$("#dlg").showModal();try{navigator.vibrate?.([150,80,250])}catch{}},
  unfin(){shut();DO.undo()},
  ball(){if(!hb())add({id:uid(),k:"h",t:Date.now()},"Håndballtrening")},
  act(){add({id:uid(),k:"a",t:Date.now(),a:at,min:am},ACT[at].n)},
@@ -451,7 +468,7 @@ const DO={undo(){$("#toast").hidden=true;const f=undoFn;undoFn=null;f?.()},close
  place:findPlace,newplace(){wx.edit=true;wx.msg="";wxShow();$("#pl2")?.focus()},
  drop(){const r=R();S.run=null;up();toast("Turen er avbrutt","Angre",()=>{S.run=r;up()})},
  export(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="treningsappen-kopi.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}};
-document.addEventListener("click",ev=>{if(ev.target===$("#dlg"))return shut();const b=ev.target.closest("button");if(!b)return;const d=b.dataset,A=S.act;
+document.addEventListener("click",ev=>{if(ev.target===$("#dlg"))return shut();const f=ev.target.closest(".av .top>svg");if(f){f.classList.remove("tap");f.getBoundingClientRect();f.classList.add("tap");return}const b=ev.target.closest("button");if(!b)return;const d=b.dataset,A=S.act;
  if(d.do)return DO[d.do]();
  if(d.tab){if(S.tab==="styrke"&&d.tab==="styrke"||A&&!A.t)leave();else home=false;S.tab=d.tab;edit=false;up();scrollTo(0,0)}
  else if(d.hero){S.hero=d.hero;save();shut();render()}
