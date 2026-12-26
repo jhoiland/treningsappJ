@@ -101,6 +101,9 @@ label{font-weight:700;display:block}label+input,label+textarea{margin-top:6px}
 .tx{font-size:20px;font-weight:800;text-align:center;line-height:1.3}.next{text-align:center;font-weight:800;margin-top:6px}.runner svg{width:170px;display:block;margin:auto}.medals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;padding-inline:8px}.medals span{display:block}.medal{width:62px;height:62px;display:block;margin:auto}.medals b{display:block}.win>svg.medal{width:96px;height:96px}.win>svg{width:150px}.win>svg[viewBox="0 0 64 64"]{width:96px}.win h2{font-size:34px}.plusp{font-size:38px;font-weight:800;margin-top:6px}.plusp .star{width:34px;height:34px;vertical-align:-4px}
 .tick{animation:pop .4s cubic-bezier(.2,2,.4,1)}
 @keyframes pop{from{transform:scale(.6)}}@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+.flags{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px;text-align:center}.flags>*{background:var(--in);border-radius:14px;padding:8px 4px;font-size:13px;font-weight:800;min-height:0}.flags span{display:block}
+.flag{width:48px;height:32px;border-radius:4px;box-shadow:0 0 0 1px #0004;display:block;margin:0 auto 4px}.flags .laast .flag{filter:grayscale(1);opacity:.3}
+.land .flag{width:130px;height:87px;margin:6px auto 10px;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}.hei{font-size:28px;font-weight:800;line-height:1.25;margin-top:4px}.land button{margin:8px 0;background:var(--box)}
 /* Levende figurer */
 .kar .br{animation:breathe 3s ease-in-out infinite}.kar .ey{transform-origin:80px 61px;animation:blink 4.2s infinite}
 .kar .au{transform-origin:80px 88px;animation:aura 2.4s ease-in-out infinite}.kar .cp{transform-origin:80px 94px;animation:cape 2s ease-in-out infinite}.kar .sp{animation:twinkle 1.6s ease-in-out infinite}
@@ -363,7 +366,26 @@ const MIN_KM=7,reist=min=>Math.round(min/MIN_KM*10)/10; // vanlig joggefart: omt
 const MEDAL=[[15,"Bronse","#d98a4b"],[25,"Sølv","#cfd6e6"],[40,"Gull","#ffd23f"]],CHEER=[[5,"God start!"],[10,"Du er varm nå!"],[15,"Bronse! Sterkt!"],[20,"Du holder ut!"],[25,"Sølv! Rå utholdenhet!"],[30,"Utrolig!"],[35,"Snart gull!"],[40,"Gull! Legendarisk!"]];
 const medal=m=>[...MEDAL].reverse().find(x=>m>=x[0]),disc=(c,t)=>`<svg class="medal" viewBox="0 0 64 64" aria-hidden="true"><path d="M20 4h9l7 20h-10zM44 4h-9l-7 20h10z" fill="#2a3cf0"/><circle cx="32" cy="41" r="19" fill="${c}" stroke="#12142b" stroke-width="3"/><text x="32" y="47" text-anchor="middle" font-size="17" font-weight="800" fill="#12142b">${t}</text></svg>`;
 // Reisen: omtrentlig avstand i luftlinje fra Stavanger
-const REISE=[[5,"Sverd i fjell"],[13,"Sandnes"],[26,"Preikestolen"],[50,"Kjerag"],[60,"Egersund"],[160,"Bergen"],[300,"Oslo"],[550,"København"],[900,"London"],[1950,"Italia"],[3750,"Egypt"],[5700,"New York"],[40000,"jorda rundt"]];
+const REISE=[[5,"Sverd i fjell"],[13,"Sandnes"],[26,"Preikestolen"],[50,"Kjerag"],[60,"Egersund"],[160,"Bergen"],[290,"Hirtshals"],[300,"Oslo"],[390,"Göteborg"],[500,"Aberdeen"],[550,"København"],[660,"Hamburg"],[740,"Amsterdam"],[900,"London"],[1150,"Paris"],[1950,"Italia"],[3750,"Egypt"],[5700,"New York"],[40000,"jorda rundt"]];
+// Flagg og en hilsen på landets språk når du kommer fram til et annet land
+const ruter=(bg,...r)=>`<svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><path fill="${bg}" d="M0 0h30v20H0z"/>${r.map(([c,d])=>`<path fill="${c}" d="${d}"/>`).join("")}</svg>`;
+const kors=(bg,a,b)=>ruter(bg,[a,"M8 0h5v20H8zM0 7.500h30v5H0z"],...b?[[b,"M9.300 0h2.400v20H9.300zM0 8.800h30v2.400H0z"]]:[]),band=(a,b,c)=>ruter(a,[b,"M0 6.700h30v6.600H0z"],[c,"M0 13.300h30V20H0z"]),staaende=(a,b,c)=>ruter(a,[b,"M10 0h10v20H10z"],[c,"M20 0h10v20H20z"]);
+const LAND={"Hirtshals":{l:"Danmark",s:"da-DK",h:"Hej! Godt løbet!",b:"Hei! Godt løpt!",f:kors("#c8102e","#fff")},
+"Göteborg":{l:"Sverige",s:"sv-SE",h:"Hej! Bra sprunget!",b:"Hei! Bra løpt!",f:kors("#006aa7","#fecc00")},
+"Aberdeen":{l:"Skottland",s:"en-GB",h:"Well done, pal!",b:"Bra gjort, kompis!",f:ruter("#005eb8",["#fff","M0 0h4l26 17v3h-4L0 3zM30 0v3L4 20H0v-3L26 0z"])},
+"Amsterdam":{l:"Nederland",s:"nl-NL",h:"Hoi! Goed gelopen!",b:"Hei! Godt løpt!",f:band("#ae1c28","#fff","#21468b")},
+"Hamburg":{l:"Tyskland",s:"de-DE",h:"Hallo! Gut gelaufen!",b:"Hei! Godt løpt!",f:band("#000","#dd0000","#ffce00")},
+"London":{l:"England",s:"en-GB",h:"Hello! Brilliant running!",b:"Hei! Strålende løping!",f:ruter("#fff",["#cf142b","M12.500 0h5v20h-5zM0 7.500h30v5H0z"])},
+"Paris":{l:"Frankrike",s:"fr-FR",h:"Bonjour ! Bravo !",b:"Hei! Bra!",f:staaende("#0055a4","#fff","#ef4135")},
+"Italia":{l:"Italia",s:"it-IT",h:"Ciao! Fantastico!",b:"Hei! Fantastisk!",f:staaende("#009246","#fff","#ce2b37")},
+"Egypt":{l:"Egypt",s:"ar-EG",h:"أحسنت",u:"Uttales «ah-sant»",b:"Bra gjort!",f:ruter("#ce1126",["#fff","M0 6.700h30v6.600H0z"],["#000","M0 13.300h30V20H0z"],["#c09300","M13.500 8.200h3v3.600h-3z"])},
+"New York":{l:"USA",s:"en-US",h:"Hey! Awesome job!",b:"Hei! Kjempebra jobbet!",f:ruter("#fff",["#b22234",[0,2,4,6,8,10,12].map(i=>`M0 ${(i*20/13).toFixed(2)}h30v1.540H0z`).join("")],["#3c3b6e","M0 0h13v10.800H0z"])}};
+LAND["København"]=LAND.Hirtshals;
+const hilsen=n=>{const c=LAND[n];return`<div class="land">${c.f}<p><b>Velkommen til ${c.l}!</b></p><p class="hei" lang="${c.s}">${c.h}</p><p class="soft">${c.u?c.u+" · ":""}Det betyr «${c.b}»</p>${window.speechSynthesis?`<button data-say="${n}">▶ Hør det</button>`:""}</div>`};
+function si(n){const c=LAND[n],u=new SpeechSynthesisUtterance(c.h);u.lang=c.s;u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}
+// Ett flagg per land, låst til du har løpt langt nok
+function flagg(km){const sett=[...new Map(REISE.filter(([,n])=>LAND[n]).reverse().map(([d,n])=>[LAND[n].l,[d,n]])).values()].sort((a,b)=>a[0]-b[0]);
+ return`<p class="evoh">Flaggene dine</p><div class="flags">${sett.map(([d,n])=>km>=d?`<button data-land="${n}">${LAND[n].f}<span>${LAND[n].l}</span></button>`:`<div class="laast">${LAND[n].f}<span>${kmt(d)}</span></div>`).join("")}</div>`}
 const where=km=>{let i=REISE.findIndex(r=>km<r[0]);if(i<0)i=REISE.length-1;const[d,n]=REISE[i],passed=REISE.filter(r=>km>=r[0]),part=Math.min(1,km/d);
  const text=!km?"Første stopp: Sverd i fjell. Ut og løp!":part>=1?"Du har løpt jorda rundt. Utrolig!":part>=.85?`Nå er du nesten framme ${["Preikestolen","Kjerag"].includes(n)?"på":n==="Sverd i fjell"?"ved":"i"} ${n}!`:part>=.6?`Du er godt over halvveis til ${n}!`:part>=.45?`Nå har du løpt halvveis til ${n}!`:part>=.22?`Nå har du løpt en fjerdedel av veien til ${n}!`:`Nå er du på vei mot ${n}!`;
  return{d,n,part,passed,text,left:Math.max(0,Math.round((d-km)*10)/10)}};
@@ -402,15 +424,15 @@ function jogg(){const r=R(),l=jogs(),tot=sumMin(l),km=reist(tot),best=Math.max(0
  $("#view").innerHTML=`<div class="stack"><p class="tx">${best?`Rekorden din er ${best} minutter. Klarer du ${best+1}?`:"10 minutter er bedre enn ingenting. Sett din første rekord!"}</p><button class="main wide hbtn" data-do="go">Start joggetur<small>${STAR}Du får poeng etter 5 minutter</small></button>
  <section class="card" id="wx">${wxHTML()}</section>
  <section class="card medals">${MEDAL.map((x,i)=>`<div>${disc(x[2],x[0])}<b>${x[1]}</b><span class="soft">${x[0]} min</span><span class="num">${count[i]} ${count[i]===1?"gang":"ganger"}</span></div>`).join("")}</section>
- <section class="card">${trip(km)}${where(km).passed.length?`<p class="chips">${where(km).passed.map(x=>`<span class="pt done">${x[1]} ✓</span>`).join("")}</p>`:""}</section>
+ <section class="card">${trip(km)}${flagg(km)}${where(km).passed.length?`<p class="chips">${where(km).passed.map(x=>`<span class="pt done">${x[1]} ✓</span>`).join("")}</p>`:""}</section>
  <details data-ex="manuelt" ${open.has("manuelt")?"open":""}><summary>Løp du uten telefonen?</summary><section class="card hb"><p><b>Hvor lenge jogget du?</b></p><div class="dist"><button data-jd="-1" aria-label="Færre minutter">−</button><b class="num" id="jk">${jm}<small>min</small></b><button data-jd="1" aria-label="Flere minutter">+</button></div><button class="main wide" data-do="manual">Lagre turen</button></section></details></div>`;weather()}
 function saveRun(ms){const r=R(),before=jogs(),was=score().p,o={id:uid(),k:"j",t:r?.t||Date.now(),ms};S.log.push(o);S.run=null;
  const m=mnt(o),now=score().p,gain=now-was,km=reist(sumMin(jogs())),prev=before[before.length-1],best=Math.max(0,...before.map(mnt)),h=HERO[S.hero]?S.hero:"blitz",md=medal(m),nm=nextMedal(m),diff=prev?m-mnt(prev):0;
- const fresh2=REISE.filter(x=>reist(sumMin(before))<x[0]&&km>=x[0]),min=n=>n+(n===1?" minutt":" minutter");
+ const fresh2=REISE.filter(x=>reist(sumMin(before))<x[0]&&km>=x[0]),nytt=fresh2.filter(x=>LAND[x[1]]&&!REISE.some(y=>y[0]<=reist(sumMin(before))&&LAND[y[1]]?.l===LAND[x[1]].l)).pop(),min=n=>n+(n===1?" minutt":" minutter");
  const comp=!prev?"Din første joggetur!":m>best?"Ny rekord! Så lenge har du aldri holdt ut.":diff>0?`${min(diff)} lenger enn sist!`:diff<0?`${min(-diff)} kortere enn sist. Alle turer teller!`:"Like lenge som sist. Stødig!";
  up();scrollTo(0,0);undoFn=()=>{S.log=S.log.filter(x=>x.id!==o.id);S.run=r;S.tab="jogg";up()};
  $("#fest").hidden=true;
- $("#dlg").innerHTML=`${confetti(md||m>best?80:40)}<div class="dh win">${md?disc(md[2],md[0]):""}${hero(h,level(now),"","cheer")}<h2>${md?`${md[1]}medalje!`:"Godt løpt!"}</h2><p class="plusp">${min(m)}</p><p><b>${comp}</b></p><p class="soft">${gain?`+${gain} poeng`:m<5?"Poeng får du fra 5 minutter.":FULL}${nm?` · ${nm[1].toLowerCase()} ved ${nm[0]} min`:""}</p>${fresh2.length?`<p><b>Du kom fram til ${fresh2[fresh2.length-1][1]}!</b></p>`:""}${trip(km)}</div><div class="db stack"><button class="main wide" data-do="close">Ferdig</button><button class="ghost" style="width:100%" data-do="unfin">Angre</button></div>`;$("#dlg").showModal();try{navigator.vibrate?.([120,60,200])}catch{}}
+ $("#dlg").innerHTML=`${confetti(md||m>best?80:40)}<div class="dh win">${md?disc(md[2],md[0]):""}${hero(h,level(now),"","cheer")}<h2>${md?`${md[1]}medalje!`:"Godt løpt!"}</h2>${nytt?hilsen(nytt[1]):""}<p class="plusp">${min(m)}</p><p><b>${comp}</b></p><p class="soft">${gain?`+${gain} poeng`:m<5?"Poeng får du fra 5 minutter.":FULL}${nm?` · ${nm[1].toLowerCase()} ved ${nm[0]} min`:""}</p>${fresh2.length?`<p><b>Du kom fram til ${fresh2[fresh2.length-1][1]}!</b></p>`:""}${trip(km)}</div><div class="db stack"><button class="main wide" data-do="close">Ferdig</button><button class="ghost" style="width:100%" data-do="unfin">Angre</button></div>`;$("#dlg").showModal();try{navigator.vibrate?.([120,60,200])}catch{}}
 function tick(){if(restEnd){const l=restEnd-Date.now(),e=$("#rs");if(l<=0){restEnd=0;bar();toast("Pausen er over. Neste sett!","",null,4000);try{navigator.vibrate?.(200)}catch{}}else if(e)e.textContent=hms(l+999)}
  const c=$(".sclk");if(c&&S.act)c.textContent=S.act.t?hms(Date.now()-S.act.t):"";
  const r=R();if(S.tab!=="jogg"||!r||!$("#clk"))return;const ms=elapsed(r),sec=ms/1000,rec=Math.max(0,...jogs().map(mnt)),goals=[...new Set([...CHEER.map(x=>x[0]),...(rec?[rec+1]:[])])].sort((a,b)=>a-b),nx=goals.find(g=>sec<g*60),prev=Math.max(0,...goals.filter(g=>g*60<=sec));
@@ -477,6 +499,8 @@ document.addEventListener("click",ev=>{if(ev.target===$("#dlg"))return shut();co
  else if(d.jd){jm=Math.max(1,Math.min(120,jm+ +d.jd));$("#jk").innerHTML=`${jm}<small>min</small>`}
  else if(d.open){if(busy())return;const r=S.rout.find(r=>r.id===d.open);more(()=>begin(r.id,r.n,r.x))}
  else if(d.rep){if(busy())return;const o=S.log.find(o=>o.id===d.rep),x=lastIds(o),r=S.rout.find(r=>r.id===o.rid||r.n===o.n);more(()=>begin(r&&r.x.join()===x.join()?r.id:null,o.n,x))}
+ else if(d.say)si(d.say);
+ else if(d.land){$("#dlg").innerHTML=`<div class="dh win">${hilsen(d.land)}</div><div class="db"><button class="main wide" data-do="close">Ferdig</button></div>`;$("#dlg").showModal()}
  else if(d.set){const D=A.sets[d.set]||=[],i=+d.i;D[i]=!D[i];const first=!A.t;if(first)A.t=Date.now();A.last=Date.now();save();
   if(first){render();refocus(`[data-set="${CSS.escape(d.set)}"][data-i="${i}"]`)}else{b.setAttribute("aria-pressed",!!D[i]);b.textContent=D[i]?"✓":unit(d.set);b.closest(".card").classList.toggle("done",[...Array(ns(d.set))].every((_,j)=>D[j]))}
   const[a,n]=count();$("#cnt").textContent=`${a} av ${n} sett gjort`;$("#pb").style.width=a/n*100+"%";
