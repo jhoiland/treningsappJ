@@ -5,7 +5,8 @@ En enkel treningsapp på norsk for styrketrening og jogging.
 - Kryss av sett, lag egne øvelser og økter, og gjenta tidligere økter.
 - Tegninger og korte forklaringer til øvelsene.
 - Kryss av for håndballtrening. Den gir poeng og teller på ukesmålet.
-- Tid, GPS-distanse og anslåtte kalorier når du jogger.
+- Skriv inn hvor langt du har jogget, og se hvor langt du har kommet totalt på en reise fra Oslo.
+- Værmelding for stedet du skriver inn (Open-Meteo.com, CC BY 4.0, gratis til ikke-kommersiell bruk).
 - Velg en av seks figurer som blir sterkere jo mer du trener. En hel uke uten trening flytter deg ned ett nivå.
 - Ekstra styrkeøkt utover ukesmålet gir 3 bonuspoeng.
 - 1 poeng per ferdige øvelse, 2 i bonus for hele økta og 2 for en joggetur på minst 5 minutter (høyst 7 per dag).
@@ -13,7 +14,7 @@ En enkel treningsapp på norsk for styrketrening og jogging.
 - Ukesstreak: uker på rad der du har nådd ukesmålet (2, 3 eller 4 økter).
 - Virker uten nett når den er lagt til på startskjermen.
 
-Alt du registrerer, lagres bare på din egen telefon.
+Alt du registrerer, lagres bare på din egen telefon. Bare stedet du skriver inn for været, sendes til Open-Meteo.
 
 ## Filer
 
